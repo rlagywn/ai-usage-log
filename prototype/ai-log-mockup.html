@@ -4,9 +4,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-/* Layout concept: 업로드형 도구 사이트의 관례를 따른다. 1단계는 큰 드롭 영역 하나로 시작하고,
-   올린 뒤에는 드롭 영역이 파일 카드로 바뀌며 대화 본문이 화면 중심, 설정과 후보는 오른쪽 패널이 된다.
-   형광펜(후보)과 검은 막대(가림)는 서류 교정 작업의 시각 언어. */
+/* Layout concept: 파일을 올려 결과 파일을 내려받는 도구의 관례를 따른다.
+   1단계는 큰 드롭 영역 하나, 올린 뒤에는 드롭 영역이 파일 카드로 바뀌고 대화 본문이 화면 중심, 설정과 목록은 오른쪽 패널.
+   정리 단계는 "표시 → 검토 → 적용(내보내기)" 순서. 형광펜(후보)과 검은 막대(가림)는 서류 교정 작업의 시각 언어. */
 :root {
   --bg: #F4F6F8;
   --surface: #FFFFFF;
@@ -24,6 +24,9 @@
   --redact-bd: #18212B;
   --warn: #8A5200;
   --warn-soft: #FFF1D6;
+  --paper: #FFFFFF;
+  --paper-ink: #1A1A1A;
+  --paper-line: #D9D9D9;
   --font-ui: 'IBM Plex Sans KR', system-ui, -apple-system, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
   --font-mono: 'IBM Plex Mono', ui-monospace, Menlo, Consolas, monospace;
 }
@@ -59,27 +62,17 @@ h3 { font-size: 14px; font-weight: 600; margin: 0 0 8px; }
 p { margin: 0; }
 .sub, .hint { color: var(--muted); }
 .hint { font-size: 12px; margin-top: 6px; }
-.topbar { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: space-between; }
 .brand { font-weight: 600; }
-.tabs { display: flex; gap: 6px; }
-.tab, .stepbtn {
-  font: inherit; font-weight: 500; padding: 6px 12px; border-radius: 6px; cursor: pointer;
-  border: 1px solid var(--line); background: var(--surface); color: var(--ink);
-}
-.tab[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
-.banner { margin-top: 12px; padding: 8px 12px; border-radius: 6px; background: var(--warn-soft); color: var(--warn); font-size: 13px; }
-.stepper { display: flex; gap: 6px; margin-top: 18px; flex-wrap: wrap; }
-.stepbtn { font-size: 13px; }
+.banner { margin-top: 10px; padding: 8px 12px; border-radius: 6px; background: var(--warn-soft); color: var(--warn); font-size: 13px; }
+.stepper { display: flex; gap: 6px; margin-top: 16px; flex-wrap: wrap; }
+.stepbtn { font: inherit; font-size: 13px; font-weight: 500; padding: 6px 12px; border-radius: 6px; cursor: pointer; border: 1px solid var(--line); background: var(--surface); color: var(--ink); }
 .stepbtn[aria-current="step"] { border-color: var(--accent); background: var(--accent-soft); }
 .stepbtn:disabled { color: var(--muted); cursor: not-allowed; background: var(--surface-2); }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 .hero { max-width: 720px; margin: 36px auto 0; text-align: center; }
 .hero .sub { margin-top: 10px; font-size: 15px; }
-.drop {
-  display: block; margin-top: 24px; border: 2px dashed var(--line); border-radius: 12px; padding: 36px 16px;
-  background: var(--surface); cursor: pointer; text-align: center;
-}
+.drop { display: block; margin-top: 24px; border: 2px dashed var(--line); border-radius: 12px; padding: 36px 16px; background: var(--surface); cursor: pointer; text-align: center; }
 .drop:hover, .drop.over { border-color: var(--accent); background: var(--accent-soft); }
 .drop svg { width: 36px; height: 36px; stroke: var(--accent); fill: none; stroke-width: 1.6; }
 .drop .big { display: block; font-size: 16px; font-weight: 500; margin-top: 8px; }
@@ -96,27 +89,25 @@ p { margin: 0; }
 .chip:disabled { cursor: not-allowed; color: var(--muted); }
 ol.steps { margin: 0; padding: 0; list-style: none; counter-reset: s; display: grid; gap: 10px; }
 ol.steps li { counter-increment: s; display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 10px; }
-ol.steps li::before {
-  content: counter(s); width: 24px; height: 24px; border-radius: 50%; background: var(--accent); color: var(--accent-ink);
-  font-size: 12px; font-weight: 600; display: flex; align-items: center; justify-content: center; margin-top: 2px;
-}
+ol.steps li::before { content: counter(s); width: 24px; height: 24px; border-radius: 50%; background: var(--accent); color: var(--accent-ink); font-size: 12px; font-weight: 600; display: flex; align-items: center; justify-content: center; margin-top: 2px; }
 .faq { margin-top: 18px; display: grid; gap: 8px; }
 .faq details { border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; background: var(--surface); }
 .faq summary { cursor: pointer; font-weight: 500; }
 .faq p { color: var(--muted); margin-top: 6px; font-size: 13px; }
 
 .card { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 16px; min-width: 0; }
-.layout { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 16px; margin-top: 16px; align-items: start; }
+.layout { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 16px; margin-top: 16px; align-items: start; }
 @media (max-width: 880px) { .layout { grid-template-columns: minmax(0, 1fr); } }
 .stack { display: grid; gap: 16px; min-width: 0; }
-.side { position: sticky; top: 8px; }
+.side { position: sticky; top: 8px; display: grid; gap: 16px; }
 @media (max-width: 880px) { .side { position: static; } }
-.filecard { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: space-between; }
+.filecard { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: space-between; margin-top: 16px; }
 .fname { font-weight: 500; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .meta { display: flex; flex-wrap: wrap; gap: 4px 14px; color: var(--muted); font-size: 12px; }
 .btn { font: inherit; font-weight: 500; padding: 8px 16px; border-radius: 6px; border: 1px solid var(--accent); background: var(--accent); color: var(--accent-ink); cursor: pointer; }
 .btn.ghost { background: var(--surface); color: var(--ink); border-color: var(--line); }
 .btn.small { padding: 3px 10px; font-size: 13px; }
+.btn.wide { width: 100%; padding: 10px 16px; }
 .btn:disabled { opacity: .45; cursor: not-allowed; }
 .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
 .nav { margin-top: 16px; }
@@ -135,64 +126,50 @@ ol.steps li::before {
 .pill.ok { border-color: var(--accent); color: var(--accent); }
 .field-grid { display: grid; gap: 12px; }
 label.field { display: block; font-size: 13px; font-weight: 500; margin-bottom: 4px; }
-input[type="text"], input[type="date"], input[type="url"], textarea, select {
-  font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 6px 10px; width: 100%;
-}
-textarea { resize: vertical; min-height: 56px; }
+input[type="text"], input[type="date"], textarea, select { font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 6px 10px; width: 100%; }
 .tag { font-size: 12px; color: var(--muted); font-weight: 400; }
-.mk {
-  font: inherit; border: 0; border-radius: 3px; padding: 1px 4px; cursor: pointer; background: var(--mark); color: var(--mark-ink);
-  -webkit-box-decoration-break: clone; box-decoration-break: clone;
-}
+.toggle { display: flex; gap: 8px; align-items: flex-start; font-size: 13px; padding: 4px 0; }
+.toggle input { margin-top: 3px; }
+.mk { font: inherit; border: 0; border-radius: 3px; padding: 1px 4px; cursor: pointer; background: var(--mark); color: var(--mark-ink); -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 .mk.done { background: var(--accent-soft); color: var(--ink); }
 .mk.auto { background: var(--redact-bg); color: var(--redact-fg); border: 1px solid var(--redact-bd); font-size: .88em; }
+.mk.manual { background: var(--redact-bg); color: var(--redact-fg); border: 1px dashed var(--redact-fg); font-size: .88em; }
 .mk.sel { outline: 2px solid var(--accent); outline-offset: 1px; }
-.clist { display: grid; gap: 4px; margin-top: 10px; max-height: 220px; overflow: auto; }
+.clist { display: grid; gap: 4px; margin-top: 10px; max-height: 240px; overflow: auto; }
 .crow { display: flex; justify-content: space-between; gap: 8px; text-align: left; font: inherit; width: 100%; padding: 6px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); color: var(--ink); cursor: pointer; }
 .crow[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); }
 .crow .st { color: var(--muted); font-size: 12px; white-space: nowrap; }
 .crow .st.pend { color: var(--warn); }
-.soft { border-bottom: 2px dotted var(--accent); position: relative; cursor: help; }
-.soft::after {
-  content: attr(data-tip); position: absolute; left: 0; bottom: calc(100% + 6px); width: max-content; max-width: 220px;
-  white-space: normal; z-index: 5; background: var(--ink); color: var(--bg); font-size: 12px; line-height: 1.4;
-  padding: 4px 8px; border-radius: 4px; opacity: 0; pointer-events: none; transition: opacity .12s;
-}
-.soft:hover::after, .soft:focus::after { opacity: 1; }
-.redact { background: var(--redact-bg); color: var(--redact-fg); border: 1px solid var(--redact-bd); border-radius: 3px; padding: 0 6px; font-size: .85em; }
-.pending-chip { border: 1px dashed var(--warn); color: var(--warn); border-radius: 3px; padding: 0 6px; font-size: .85em; }
-.level { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 12px; font-weight: 500; border: 1px solid var(--accent); color: var(--accent); background: var(--accent-soft); }
-.level.mid { border-color: var(--muted); color: var(--muted); background: var(--surface-2); }
-.level.low { border-color: var(--warn); color: var(--warn); background: var(--warn-soft); }
+.selbar { background: var(--accent-soft); border-radius: 6px; padding: 10px 12px; font-size: 13px; }
+.selbar q { font-weight: 500; }
 .warnbox { margin-top: 10px; padding: 8px 12px; border-radius: 6px; background: var(--warn-soft); color: var(--warn); font-size: 13px; }
-.lockbar { background: var(--accent-soft); border-radius: 6px; padding: 8px 12px; font-size: 13px; }
-dl.kv { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 4px 12px; margin: 0; }
+.okbox { margin-top: 10px; padding: 8px 12px; border-radius: 6px; background: var(--accent-soft); font-size: 13px; }
+dl.kv { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 4px 12px; margin: 0; }
 dl.kv dt { color: var(--muted); font-size: 13px; }
 dl.kv dd { margin: 0; overflow-wrap: anywhere; }
 .mono { font-family: var(--font-mono); font-size: 12px; overflow-wrap: anywhere; color: var(--muted); }
-.legend { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 13px; color: var(--muted); margin-top: 10px; }
-details.ai > summary { cursor: pointer; color: var(--muted); font-size: 13px; }
+.pre { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; font-family: var(--font-mono); font-size: 12.5px; line-height: 1.7; max-height: 560px; overflow: auto; background: var(--surface-2); border-radius: 6px; padding: 12px; }
+.paper { background: var(--paper); color: var(--paper-ink); border: 1px solid var(--paper-line); border-radius: 4px; padding: 28px 30px; max-height: 560px; overflow: auto; box-shadow: 0 1px 6px rgba(0,0,0,.12); font-size: 13px; line-height: 1.75; }
+.paper h4 { margin: 0 0 4px; font-size: 16px; }
+.paper .pm { color: #555; font-size: 11.5px; margin-bottom: 14px; }
+.paper .pb { margin: 10px 0; }
+.paper .pr { font-weight: 600; font-size: 11.5px; color: #333; }
+.paper .pt { white-space: pre-wrap; overflow-wrap: anywhere; }
+.paper .chg { background: #EEE; border-radius: 2px; padding: 0 3px; font-size: .92em; }
+.cmp { display: grid; grid-template-columns: minmax(0, 1fr) 20px minmax(0, 1fr); gap: 6px; font-size: 13px; padding: 4px 0; border-top: 1px solid var(--line); }
+.cmp:first-child { border-top: 0; }
+.cmp .o { color: var(--muted); overflow-wrap: anywhere; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 @media (max-width: 560px) { dl.kv { grid-template-columns: minmax(0, 1fr); } h1 { font-size: 24px; } }
-@media (prefers-reduced-motion: reduce) { .soft::after { transition: none; } }
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
 </style>
 
 <div class="wrap">
-  <div class="topbar">
-    <span class="brand">AI 활용 기록장</span>
-    <div class="tabs" role="group" aria-label="화면 선택">
-      <button class="tab" id="tab-student" type="button" aria-pressed="true">학생 화면</button>
-      <button class="tab" id="tab-prof" type="button" aria-pressed="false">교수 화면</button>
-    </div>
-  </div>
-  <p class="banner">프로토타입입니다. 파일은 이 브라우저 안에서만 읽고 어디로도 보내지 않습니다. 이름, 날짜, 링크는 예시 값입니다.</p>
+  <div class="brand">AI 활용 기록장</div>
+  <p class="banner">프로토타입입니다. 파일은 이 브라우저 안에서만 읽고 어디로도 보내지 않습니다. 이 미리보기 화면에서는 내려받기와 인쇄가 막혀 있을 수 있고, 실제 앱에서 동작합니다. 이름, 학번, 연락처는 모두 가상의 예시입니다.</p>
   <div class="sr" id="live" aria-live="polite"></div>
-
-  <section id="view-student" aria-label="학생 화면">
-    <div class="stepper" id="stepper" role="group" aria-label="진행 단계"></div>
-    <div id="step-body"></div>
-  </section>
-  <section id="view-prof" hidden aria-label="교수 화면"><div id="prof-body"></div></section>
+  <div class="stepper" id="stepper" role="group" aria-label="진행 단계"></div>
+  <div id="step-body"></div>
 </div>
 
 <script>
@@ -213,19 +190,19 @@ details.ai > summary { cursor: pointer; color: var(--muted); font-size: 13px; }
     '## User', '방금 답변은 존나 길고 어렵다. 쉬운 말로 다시 설명해봐 ㅅㅂ.', '참고로 나는 철학과 20231234 학생이야. 논쟁의 시발점부터 알려줘.', '',
     '## Assistant', '쉽게 말하면, 플라톤은 진짜 세계가 따로 있다고 보았고 아리스토텔레스는 진짜 세계가 우리 눈앞의 사물 안에 있다고 보았습니다.', '',
     '## User', '교재 3장 내용이랑 맞는지 확인할게. 연락처는 010-0000-0000, 메일은 student@example.com 이야.', '',
-    '## Assistant', '교재와 대조해 보시는 것이 좋습니다. 용어가 교재마다 다를 수 있습니다.'
+    '## Assistant', '교재와 대조해 보시는 것이 좋습니다. 입력하신 student@example.com 주소로는 별도 연락이 가지 않습니다.'
   ].join('\n');
 
   var BANNED = ['존나', 'ㅅㅂ', '시발', '씨발', 'ㅈㄴ'];
   var DICT = [
-    { cat: '욕설', re: /존[\s\d]{0,2}나(?:게)?|ㅈㄴ/g, sug: ['너무', '정말', '매우'], allow: ['keep', 'mask', 'soften'] },
-    { cat: '욕설', re: /ㅅㅂ|[시씨][\s\d]{0,2}발(?![점역])/g, sug: ['아 진짜', '제발', '좀'], allow: ['keep', 'mask', 'soften'] },
-    { cat: '개인정보(전화)', re: /01[016789][-\s]?\d{3,4}[-\s]?\d{4}/g, sug: [], allow: ['mask'], auto: true },
-    { cat: '개인정보(이메일)', re: /[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g, sug: [], allow: ['mask'], auto: true },
-    { cat: '개인정보(주민번호 형식)', re: /\d{6}-?[1-4]\d{6}/g, sug: [], allow: ['mask'], auto: true },
-    { cat: '개인정보(학번 추정)', re: /\b\d{8,10}\b/g, sug: [], allow: ['keep', 'mask'] }
+    { grp: 'profanity', cat: '욕설', re: /존[\s\d]{0,2}나(?:게)?|ㅈㄴ/g, sug: ['너무', '정말', '매우'], allow: ['keep', 'mask', 'soften'] },
+    { grp: 'profanity', cat: '욕설', re: /ㅅㅂ|[시씨][\s\d]{0,2}발(?![점역])/g, sug: ['아 진짜', '제발', '좀'], allow: ['keep', 'mask', 'soften'] },
+    { grp: 'phone', cat: '개인정보(전화)', re: /01[016789][-\s]?\d{3,4}[-\s]?\d{4}/g, sug: [], allow: ['mask'], auto: true },
+    { grp: 'email', cat: '개인정보(이메일)', re: /[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g, sug: [], allow: ['mask'], auto: true },
+    { grp: 'rrn', cat: '개인정보(주민번호 형식)', re: /\d{6}-?[1-4]\d{6}/g, sug: [], allow: ['mask'], auto: true },
+    { grp: 'studentId', cat: '개인정보(학번 추정)', re: /\b\d{8,10}\b/g, sug: [], allow: ['keep', 'mask'] }
   ];
-  var MODE_LABEL = { keep: '그대로', mask: '가림', soften: '순화' };
+  var MODE_LABEL = { keep: '그대로', mask: '가림', soften: '순화', delete: '삭제' };
 
   /* ---------- 파서 v0 ---------- */
   var ROLE_WORDS = 'User|You|Human|Me|사용자|나|Assistant|ChatGPT|Claude|Gemini|AI|Model|Bot|GPT';
@@ -275,115 +252,197 @@ details.ai > summary { cursor: pointer; color: var(--muted); font-size: 13px; }
   /* ---------- 상태 ---------- */
   function fresh() {
     return {
-      step: 1, maxStep: 1, svcTab: 'claude', parsed: false, source: '', fileName: '', fileSize: 0, fileHash: '',
-      msgs: [], found: 0, meta: { service: 'Claude', model: '', date: '', fromFile: {} }, shareUrl: '',
-      cands: [], dec: {}, sel: null, purpose: '개념 설명',
-      q1: '플라톤의 이데아론을 비판한 논거가 헷갈려서 쉬운 설명을 요청했다.',
-      q2: '수업 교재 3장의 비판 부분과 대조했다. 교재에 없는 설명은 보고서에서 뺐다.',
-      q3: '참고만 했고 문장은 직접 썼다.', submitted: false, version: 1, err: ''
+      step: 1, maxStep: 1, svcTab: 'claude', parsed: false, fileName: '', fileSize: 0, fileHash: '',
+      msgs: [], found: 0, meta: { service: 'Claude', model: '', date: '', fromFile: {} },
+      detectOn: { profanity: true, studentId: true }, dec: {}, manual: [], mid: 1, cands: [],
+      selKey: null, pendingSel: null, selMsg: '',
+      out: { format: 'md', marks: 'show', includeHash: true, name: '' }, done: null, err: ''
     };
   }
   var S = fresh();
   function announce(t) { var l = $('#live'); if (l) l.textContent = t; }
 
-  /* ---------- 탐지와 결정 ---------- */
+  /* ---------- 탐지 ---------- */
+  function overlaps(a, b) { return a.start < b.end && b.start < a.end; }
   function detect() {
     var out = [];
     S.msgs.forEach(function (m, i) {
-      if (m.role !== 'user' || m.excluded) return;
-      var found = [];
-      DICT.forEach(function (d) {
-        d.re.lastIndex = 0;
-        var x;
-        while ((x = d.re.exec(m.text))) {
-          found.push({ start: x.index, end: x.index + x[0].length, text: x[0], d: d });
-          if (x[0].length === 0) d.re.lastIndex++;
-        }
-      });
-      found.sort(function (a, b) { return a.start - b.start || b.end - a.end; });
-      var last = -1;
-      found.forEach(function (f) {
-        if (f.start >= last) {
-          out.push({ msg: i, start: f.start, end: f.end, text: f.text, cat: f.d.cat, sug: f.d.sug, allow: f.d.allow, auto: !!f.d.auto, key: i + ':' + f.start + ':' + f.text });
+      if (m.excluded) return;
+      var manuals = S.manual.filter(function (x) { return x.msg === i; });
+      if (m.role === 'user') {
+        var found = [];
+        DICT.forEach(function (d) {
+          if (d.grp === 'profanity' && !S.detectOn.profanity) return;
+          if (d.grp === 'studentId' && !S.detectOn.studentId) return;
+          d.re.lastIndex = 0;
+          var x;
+          while ((x = d.re.exec(m.text))) {
+            found.push({ start: x.index, end: x.index + x[0].length, text: x[0], d: d });
+            if (x[0].length === 0) d.re.lastIndex++;
+          }
+        });
+        found.sort(function (a, b) { return a.start - b.start || b.end - a.end; });
+        var last = -1;
+        found.forEach(function (f) {
+          if (f.start < last) return;
+          if (manuals.some(function (mm) { return overlaps(f, mm); })) return;
+          out.push({ msg: i, start: f.start, end: f.end, text: f.text, cat: f.d.cat, sug: f.d.sug, allow: f.d.allow, auto: !!f.d.auto, manual: false, key: i + ':' + f.start + ':' + f.text });
           last = f.end;
-        }
+        });
+      }
+      manuals.forEach(function (mm) {
+        out.push({ msg: i, start: mm.start, end: mm.end, text: mm.text, cat: '직접 선택', sug: [], allow: ['mask', 'delete'], auto: false, manual: true, mid: mm.id, mode: mm.mode, key: 'm' + mm.id });
       });
     });
+    out.sort(function (a, b) { return a.msg - b.msg || a.start - b.start; });
     S.cands = out;
-    if (S.sel === null || !S.cands[S.sel]) S.sel = firstPending();
+    if (!S.cands.some(function (c) { return c.key === S.selKey; })) S.selKey = firstPendingKey();
   }
   function hasBanned(v) { return BANNED.some(function (b) { return v.indexOf(b) >= 0; }); }
   function decOf(c) {
+    if (c.manual) return { mode: c.mode, ok: true };
     if (c.auto) return { mode: 'mask', ok: true };
     var d = S.dec[c.key] || {};
     var ok = !!d.mode && (d.mode !== 'soften' || (!!d.rep && !hasBanned(d.rep)));
     return { mode: d.mode, rep: d.rep, custom: d.custom, ok: ok };
   }
-  function firstPending() {
-    for (var i = 0; i < S.cands.length; i++) if (!decOf(S.cands[i]).ok) return i;
-    return S.cands.length ? 0 : null;
+  function firstPendingKey() {
+    for (var i = 0; i < S.cands.length; i++) if (!decOf(S.cands[i]).ok) return S.cands[i].key;
+    return S.cands.length ? S.cands[0].key : null;
   }
+  function selCand() { for (var i = 0; i < S.cands.length; i++) if (S.cands[i].key === S.selKey) return S.cands[i]; return null; }
   function counts() {
-    var n = { pending: 0, soften: 0, mask: 0, keep: 0, custom: 0, auto: 0 };
+    var n = { pending: 0, soften: 0, mask: 0, keep: 0, del: 0, custom: 0, auto: 0, manual: 0, aiEdits: 0 };
     S.cands.forEach(function (c) {
       var d = decOf(c);
       if (!d.ok) { n.pending++; return; }
-      n[d.mode]++;
+      if (d.mode === 'delete') n.del++; else n[d.mode]++;
       if (c.auto) n.auto++;
+      if (c.manual) { n.manual++; if (S.msgs[c.msg].role !== 'user') n.aiEdits++; }
       if (d.mode === 'soften' && d.custom) n.custom++;
     });
     return n;
-  }
-  function candLabel(c) {
-    var d = decOf(c);
-    if (!d.ok) return c.text;
-    if (d.mode === 'keep') return c.text;
-    if (d.mode === 'mask') return '가림: ' + c.cat.replace(/\(.*\)/, '');
-    return d.rep;
-  }
-  function candHTML(c) {
-    var d = decOf(c);
-    if (!d.ok) return '<span class="pending-chip">확인 전</span>';
-    if (d.mode === 'keep') return esc(c.text);
-    if (d.mode === 'mask') return '<span class="redact">가림: ' + esc(c.cat) + '</span>';
-    var tip = '학생이 순화함' + (d.custom ? ' (학생 지정)' : '') + ' · 원문 해시 보관';
-    return '<span class="soft" tabindex="0" data-tip="' + esc(tip) + '">' + esc(d.rep) + '</span>';
-  }
-  function msgFinalHTML(i) {
-    var m = S.msgs[i];
-    if (m.role !== 'user') return esc(m.text);
-    var out = '', pos = 0;
-    S.cands.forEach(function (c) {
-      if (c.msg !== i) return;
-      out += esc(m.text.slice(pos, c.start)) + candHTML(c);
-      pos = c.end;
-    });
-    return out + esc(m.text.slice(pos));
-  }
-  function msgEditHTML(i) {
-    var m = S.msgs[i], out = '', pos = 0;
-    S.cands.forEach(function (c, ci) {
-      if (c.msg !== i) return;
-      var d = decOf(c);
-      var k = 'mk' + (c.auto ? ' auto' : (d.ok ? ' done' : '')) + (S.sel === ci ? ' sel' : '');
-      out += esc(m.text.slice(pos, c.start)) +
-        '<button type="button" class="' + k + '" id="mk-' + ci + '" data-act="pick" data-i="' + ci + '">' + esc(candLabel(c)) + '</button>';
-      pos = c.end;
-    });
-    return out + esc(m.text.slice(pos));
   }
   function msgCounts() {
     var u = 0, a = 0, x = 0;
     S.msgs.forEach(function (m) { if (m.excluded) x++; else if (m.role === 'user') u++; else a++; });
     return { u: u, a: a, x: x };
   }
-  function provenance() {
-    if (!S.parsed) return null;
-    if (S.found === 0) return { cls: 'low', name: '역할 구분 직접 지정', why: '파일에서 역할 구분을 찾지 못해 학생이 나눈 기록입니다. 교수가 원본과 대조하기 어렵습니다.' };
-    if (S.shareUrl && /^https:\/\/\S+$/.test(S.shareUrl)) return { cls: '', name: '원본 링크 첨부', why: '공유 링크가 첨부되어 교수가 원본과 직접 대조할 수 있습니다. 링크가 삭제되면 대조할 수 없습니다.' };
-    return { cls: 'mid', name: '내보내기 파일만', why: '파일만 있어 원본과 대조할 방법이 없습니다. 파일은 수정될 수 있습니다.' };
+  function candLabel(c) {
+    var d = decOf(c);
+    if (!d.ok || d.mode === 'keep') return c.text;
+    if (d.mode === 'mask') return '가림';
+    if (d.mode === 'delete') return '삭제';
+    return d.rep;
   }
-  function shortHash(h) { return h ? 'sha256:' + h.slice(0, 8) + '…' + h.slice(-4) : '계산 불가'; }
+
+  /* ---------- 본문 렌더(정리 단계) ---------- */
+  function msgEditHTML(i) {
+    var m = S.msgs[i], out = '', pos = 0;
+    S.cands.forEach(function (c) {
+      if (c.msg !== i) return;
+      var d = decOf(c);
+      var k = 'mk' + (c.manual ? ' manual' : (c.auto ? ' auto' : (d.ok ? ' done' : ''))) + (S.selKey === c.key ? ' sel' : '');
+      if (c.start > pos) out += '<span class="t" data-s="' + pos + '">' + esc(m.text.slice(pos, c.start)) + '</span>';
+      out += '<button type="button" class="' + k + '" id="mk-' + esc(c.key) + '" data-act="pick" data-key="' + esc(c.key) + '" data-s="' + c.start + '" data-e="' + c.end + '">' + esc(candLabel(c)) + '</button>';
+      pos = c.end;
+    });
+    if (pos < m.text.length) out += '<span class="t" data-s="' + pos + '">' + esc(m.text.slice(pos)) + '</span>';
+    return out;
+  }
+
+  /* ---------- 출력 생성 ---------- */
+  function replFor(c, d, show) {
+    if (d.mode === 'keep') return c.text;
+    if (d.mode === 'mask') return show ? (c.manual ? '{가림}' : '{가림: ' + c.cat.replace(/\(.*\)/, '') + '}') : '○○○';
+    if (d.mode === 'delete') return show ? '{삭제}' : '';
+    return show ? '{순화: ' + d.rep + '}' : d.rep;
+  }
+  function textFor(i, show) {
+    var m = S.msgs[i], out = '', pos = 0;
+    S.cands.forEach(function (c) {
+      if (c.msg !== i) return;
+      var d = decOf(c);
+      out += m.text.slice(pos, c.start);
+      var r = d.ok ? replFor(c, d, show) : c.text;
+      pos = c.end;
+      if (r === '' && !show && / $/.test(out) && m.text.charAt(c.end) === ' ') pos = c.end + 1;
+      out += r;
+    });
+    return out + m.text.slice(pos);
+  }
+  function buildDoc() {
+    var show = S.out.marks === 'show', n = counts(), mc = msgCounts();
+    var blocks = [];
+    S.msgs.forEach(function (m, i) {
+      if (m.excluded) { if (show) blocks.push({ role: m.role, text: '{제외된 메시지}' }); return; }
+      blocks.push({ role: m.role, text: textFor(i, show) });
+    });
+    return {
+      show: show, title: 'AI 대화 기록 (정리본)',
+      meta: { service: S.meta.service, model: S.meta.model, date: S.meta.date, hash: (show && S.out.includeHash && S.fileHash) ? S.fileHash : '' },
+      summary: { soften: n.soften, mask: n.mask, del: n.del, excluded: mc.x, aiEdits: n.aiEdits },
+      blocks: blocks
+    };
+  }
+  function toMarkdown(doc) {
+    var L = [];
+    if (doc.show) {
+      L.push('---', 'cleaned_by: AI 활용 기록장 (가칭)');
+      if (doc.meta.service) L.push('service: ' + doc.meta.service);
+      if (doc.meta.model) L.push('model: ' + doc.meta.model);
+      if (doc.meta.date) L.push('date: ' + doc.meta.date);
+      if (doc.meta.hash) L.push('original_sha256: ' + doc.meta.hash);
+      L.push('cleaned_softened: ' + doc.summary.soften, 'cleaned_masked: ' + doc.summary.mask, 'cleaned_deleted: ' + doc.summary.del, 'cleaned_excluded: ' + doc.summary.excluded);
+      if (doc.summary.aiEdits) L.push('cleaned_ai_response_edits: ' + doc.summary.aiEdits);
+      L.push('---', '');
+    }
+    doc.blocks.forEach(function (b) { L.push('## ' + (b.role === 'user' ? 'User' : 'Assistant'), '', b.text, ''); });
+    return L.join('\n').replace(/\n+$/, '\n');
+  }
+  function chgHTML(t) { return esc(t).replace(/\{(가림|순화|삭제|제외)([^}]*)\}/g, '<span class="chg">{$1$2}</span>'); }
+  function toPaperHTML(doc) {
+    var h = '<h4>' + esc(doc.title) + '</h4><div class="pm">' + esc([doc.meta.service, doc.meta.model, doc.meta.date].filter(Boolean).join(' · '));
+    if (doc.show) {
+      h += '<br>정리 내역: 순화 ' + doc.summary.soften + '건 · 가림 ' + doc.summary.mask + '건 · 삭제 ' + doc.summary.del + '건 · 제외 ' + doc.summary.excluded + '개';
+      if (doc.summary.aiEdits) h += ' (AI 응답 직접 수정 ' + doc.summary.aiEdits + '건 포함)';
+      if (doc.meta.hash) h += '<br>원본 파일 sha256: ' + esc(doc.meta.hash.slice(0, 16)) + '…';
+    }
+    h += '</div>';
+    doc.blocks.forEach(function (b) {
+      h += '<div class="pb"><div class="pr">' + (b.role === 'user' ? '학생' : esc(doc.meta.service || 'AI')) + '</div><div class="pt">' + chgHTML(b.text) + '</div></div>';
+    });
+    return h;
+  }
+  function printDocument(doc) {
+    return '<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>' + esc(doc.title) + '</title><style>' +
+      '@page{size:A4;margin:18mm}body{font-family:"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;font-size:11pt;line-height:1.7;color:#1a1a1a}' +
+      'h4{font-size:16pt;margin:0 0 4pt}.pm{color:#555;font-size:9.5pt;margin-bottom:12pt}.pb{margin:10pt 0;break-inside:avoid-page}.pr{font-weight:600;font-size:9.5pt;color:#333}' +
+      '.pt{white-space:pre-wrap;overflow-wrap:anywhere}.chg{background:#eee;border-radius:2px;padding:0 3px;font-size:.92em}' +
+      '</style></head><body>' + toPaperHTML(doc) + '</body></html>';
+  }
+  function safeName(n) { return (n || '정리본').replace(/[\\\/:*?"<>|\r\n]+/g, '').trim().slice(0, 80) || '정리본'; }
+  function defaultName() { return (S.fileName || 'session').replace(/\.[^.]+$/, '') + '-정리본'; }
+
+  /* ---------- 점검 ---------- */
+  function residual() {
+    var out = [];
+    S.msgs.forEach(function (m, i) {
+      if (m.excluded || m.role === 'user') return;
+      var found = [];
+      DICT.forEach(function (d) {
+        if (!(d.grp === 'phone' || d.grp === 'email' || d.grp === 'rrn')) return;
+        d.re.lastIndex = 0;
+        var x;
+        while ((x = d.re.exec(m.text))) found.push({ msg: i, start: x.index, end: x.index + x[0].length, text: x[0], kind: d.cat });
+      });
+      found.forEach(function (f) {
+        var covered = S.manual.some(function (mm) { return mm.msg === i && overlaps(f, mm); });
+        if (!covered) out.push(f);
+      });
+    });
+    return out;
+  }
 
   /* ---------- 파일 처리 ---------- */
   function toHex(buf) { return Array.prototype.map.call(new Uint8Array(buf), function (b) { return ('0' + b.toString(16)).slice(-2); }).join(''); }
@@ -392,19 +451,20 @@ details.ai > summary { cursor: pointer; color: var(--muted); font-size: 13px; }
     catch (e) { return Promise.resolve(''); }
   }
   function fail(msg) { S.err = msg; S.step = 1; announce(msg); renderAll(); }
-  function load(text, name, size, source, bytes) {
+  function load(text, name, size, bytes) {
     var p = parseSession(text);
     S = fresh();
-    S.msgs = p.msgs; S.found = p.found; S.source = source; S.fileName = name; S.fileSize = size; S.parsed = true;
+    S.msgs = p.msgs; S.found = p.found; S.fileName = name; S.fileSize = size; S.parsed = true;
     var mf = p.meta;
     if (mf.service) { S.meta.service = mf.service; S.meta.fromFile.service = true; }
     if (mf.model) { S.meta.model = mf.model; S.meta.fromFile.model = true; }
     var dt = (mf.create_time || mf.date || '').match(/^\d{4}-\d{2}-\d{2}/);
     if (dt) { S.meta.date = dt[0]; S.meta.fromFile.date = true; }
+    S.out.name = defaultName();
     detect();
     S.step = 2; S.maxStep = 2; S.focusTitle = true;
     var mc = msgCounts();
-    announce('파일을 읽었어요. 사용자 메시지 ' + mc.u + '개, AI 응답 ' + mc.a + '개.');
+    announce('파일을 읽었어요. 학생 메시지 ' + mc.u + '개, AI 응답 ' + mc.a + '개.');
     return hashBytes(bytes).then(function (h) { S.fileHash = h; renderAll(); });
   }
   function handleFile(file) {
@@ -417,23 +477,22 @@ details.ai > summary { cursor: pointer; color: var(--muted); font-size: 13px; }
       var buf = reader.result, text = new TextDecoder('utf-8').decode(buf);
       var bad = (text.match(/\uFFFD/g) || []).length;
       if (bad > text.length * 0.02) return fail('글자로 읽히지 않는 파일이에요. 텍스트(.md, .txt)로 저장한 파일인지 확인해 주세요.');
-      load(text, file.name, file.size, 'file', buf);
+      load(text, file.name, file.size, buf);
     };
     reader.onerror = function () { fail('파일을 읽지 못했어요. 다시 선택해 주세요.'); };
     reader.readAsArrayBuffer(file);
   }
   function loadSample() {
     var bytes = new TextEncoder().encode(SAMPLE);
-    load(SAMPLE, 'session-example.md', bytes.length, 'sample', bytes);
+    load(SAMPLE, 'session-example.md', bytes.length, bytes);
   }
 
   /* ---------- 화면 ---------- */
-  var STEPS = ['올리기', '확인', '가림·순화', '제출'];
+  var STEPS = ['올리기', '확인', '정리', '내보내기'];
   function renderStepper() {
     $('#stepper').innerHTML = STEPS.map(function (n, i) {
       var k = i + 1;
-      return '<button type="button" class="stepbtn" data-act="goto" data-step="' + k + '"' +
-        (S.step === k ? ' aria-current="step"' : '') + ((k > S.maxStep || (S.submitted && k === 1)) ? ' disabled' : '') + '>' + k + '. ' + n + '</button>';
+      return '<button type="button" class="stepbtn" data-act="goto" data-step="' + k + '"' + (S.step === k ? ' aria-current="step"' : '') + (k > S.maxStep ? ' disabled' : '') + '>' + k + '. ' + n + '</button>';
     }).join('');
   }
   var GUIDE = {
@@ -443,8 +502,8 @@ details.ai > summary { cursor: pointer; color: var(--muted); font-size: 13px; }
   };
   function step1() {
     var g = GUIDE[S.svcTab];
-    var h = '<div class="hero"><h1>AI와 나눈 대화를 올리면<br>제출용 보고서로 정리해요</h1>' +
-      '<p class="sub">대화 한 세션을 파일로 저장해 올리세요. 가릴 부분은 직접 고르고, 파일은 이 브라우저 밖으로 나가지 않아요.</p>';
+    var h = '<div class="hero"><h1>AI 대화에서 빼고 싶은 부분을<br>정리해서 내려받으세요</h1>' +
+      '<p class="sub">대화 한 세션을 파일로 올리면 욕설과 개인정보를 찾아 드려요. 정리한 결과는 Markdown이나 PDF로 저장해요.</p>';
     h += '<label class="drop" id="drop" for="file-input" tabindex="0" role="button" aria-label="대화 파일 선택">' +
       '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>' +
       '<span class="big">파일을 여기에 놓거나 클릭해서 선택하세요</span>' +
@@ -452,65 +511,92 @@ details.ai > summary { cursor: pointer; color: var(--muted); font-size: 13px; }
       '<input class="sr" type="file" id="file-input" accept=".md,.markdown,.txt,text/markdown,text/plain" tabindex="-1">';
     if (S.err) h += '<p class="warnbox" role="alert" style="text-align:left">' + esc(S.err) + ' <button type="button" class="linkbtn" data-act="sample">예시 파일로 먼저 해 보기</button></p>';
     h += '<div class="alt"><span>파일이 아직 없나요?</span><button type="button" class="linkbtn" data-act="sample">예시 파일로 해 보기</button></div>';
-    h += '<ul class="trust"><li><b>이 브라우저 안에서만 읽어요</b>파일은 서버로 보내지 않아요.</li>' +
-      '<li><b>가린 내용은 전달되지 않아요</b>교수에게는 가림·순화된 본문만 보여요.</li>' +
-      '<li><b>바꾼 곳은 숨기지 않아요</b>순화·가림·제외한 개수가 교수 화면에 표시돼요.</li></ul></div>';
+    h += '<ul class="trust"><li><b>파일은 서버로 보내지 않아요</b>이 브라우저 안에서만 읽어요. 개발자 도구의 네트워크 탭에서 확인할 수 있어요.</li>' +
+      '<li><b>가림은 글자를 실제로 지워요</b>덮어 두는 게 아니라서 복사해도 원문이 나오지 않아요.</li>' +
+      '<li><b>자동 탐지는 전부 찾지 못할 수 있어요</b>내려받기 전에 결과를 직접 확인해 주세요.</li></ul></div>';
     h += '<div class="how"><h2>파일은 어떻게 받나요?</h2><div class="svc" role="group" aria-label="서비스 선택">' +
-      Object.keys(GUIDE).map(function (k) {
-        return '<button type="button" class="chip" data-act="svc" data-v="' + k + '" aria-pressed="' + (S.svcTab === k ? 'true' : 'false') + '">' + GUIDE[k].name + '</button>';
-      }).join('') + '</div>';
+      Object.keys(GUIDE).map(function (k) { return '<button type="button" class="chip" data-act="svc" data-v="' + k + '" aria-pressed="' + (S.svcTab === k ? 'true' : 'false') + '">' + GUIDE[k].name + '</button>'; }).join('') + '</div>';
     h += '<p class="hint" style="margin:0 0 12px">' + esc(g.note) + '</p>';
-    h += '<ol class="steps"><li><div><b>과제에 쓴 대화를 끝까지 연 상태로 둡니다.</b><p class="hint">세션 하나 전체가 필요해요. 일부만 저장하면 교수가 맥락을 알 수 없어요.</p></div></li>' +
+    h += '<ol class="steps"><li><div><b>과제에 쓴 대화를 끝까지 연 상태로 둡니다.</b><p class="hint">세션 하나 전체가 필요해요.</p></div></li>' +
       '<li><div><b>세션 전체를 .md 파일로 저장합니다.</b><p class="hint">확장 프로그램은 서드파티예요. 권한과 개인정보 처리 방침을 확인하고, 서버에서 변환하는 것은 피하세요.</p></div></li>' +
-      '<li><div><b>저장한 파일을 위에 올립니다.</b><p class="hint">원본을 대조할 수 있는 공유 링크가 있다면 2단계에서 함께 붙일 수 있어요.</p></div></li></ol>';
+      '<li><div><b>저장한 파일을 위에 올립니다.</b></div></li></ol>';
     h += '<div class="faq"><details><summary>올렸는데 역할이 이상하게 나뉘어요</summary><p>"## User", "## Assistant", "**You:**"처럼 역할이 적힌 제목을 기준으로 나눠요. 틀리면 2단계에서 한 메시지씩 역할을 바꿀 수 있어요.</p></details>' +
-      '<details><summary>PDF는 올릴 수 없나요?</summary><p>PDF는 역할 구분이 사라져서 정확하게 읽기 어려워요. 지금은 .md, .markdown, .txt만 지원해요.</p></details>' +
-      '<details><summary>일부 대화만 빼고 올려도 되나요?</summary><p>2단계에서 메시지를 제외할 수 있지만, 제외한 개수가 교수 화면에 그대로 표시돼요.</p></details></div></div>';
+      '<details><summary>PDF는 올릴 수 없나요?</summary><p>PDF는 역할 구분이 사라져서 정확하게 읽기 어려워요. 올리는 파일은 .md, .markdown, .txt만 지원해요. 내려받을 때는 PDF를 고를 수 있어요.</p></details></div></div>';
     return h;
   }
-  function lockNotice() {
-    return S.submitted ? '<p class="lockbar" style="margin-top:16px">제출한 기록은 수정할 수 없어요. 고치려면 <button type="button" class="linkbtn" data-act="new-version">새 버전으로 수정</button>을 누르세요. 이전 제출본은 그대로 남아요.</p>' : '';
-  }
   function step2() {
-    var mc = msgCounts(), pv = provenance();
-    var h = lockNotice() + '<div class="stack" style="margin-top:16px"><div class="card filecard">' +
-      '<div style="min-width:0"><div class="fname" title="' + esc(S.fileName) + '">' + esc(S.fileName) + '</div>' +
-      '<div class="meta"><span>' + S.fileSize + ' 바이트</span><span class="mono">' + esc(shortHash(S.fileHash)) + '</span></div></div>' +
-      '<div class="pills"><span class="pill ok">읽기 완료</span><span class="pill">사용자 ' + mc.u + '</span><span class="pill">AI ' + mc.a + '</span>' +
-      '<span class="pill' + (mc.x ? ' warn' : '') + '">제외 ' + mc.x + '</span></div>' +
+    var mc = msgCounts();
+    var h = '<div class="card filecard"><div style="min-width:0"><div class="fname" title="' + esc(S.fileName) + '">' + esc(S.fileName) + '</div>' +
+      '<div class="meta"><span>' + S.fileSize + ' 바이트</span><span class="mono">sha256:' + esc((S.fileHash || '').slice(0, 8)) + '…</span></div></div>' +
+      '<div class="pills"><span class="pill ok">읽기 완료</span><span class="pill">학생 ' + mc.u + '</span><span class="pill">AI ' + mc.a + '</span><span class="pill' + (mc.x ? ' warn' : '') + '">제외 ' + mc.x + '</span></div>' +
       '<button type="button" class="btn ghost small" data-act="replace">다른 파일로 바꾸기</button></div>';
-    if (S.found === 0) h += '<p class="warnbox">역할 구분 표시를 찾지 못해 한 덩어리로 읽었어요. 아래에서 역할을 직접 지정해야 하고, 출처 수준이 낮게 표시돼요.</p>';
-    else if (Math.abs(mc.u - mc.a) > 1) h += '<p class="warnbox">사용자 메시지와 AI 응답 수가 많이 달라요. 역할 경계가 맞는지 확인해 주세요.</p>';
-    h += '</div>';
+    if (S.found === 0) h += '<p class="warnbox">역할 구분 표시를 찾지 못해 한 덩어리로 읽었어요. 아래에서 역할을 직접 지정해 주세요.</p>';
+    else if (Math.abs(mc.u - mc.a) > 1) h += '<p class="warnbox">학생 메시지와 AI 응답 수가 많이 달라요. 역할 경계가 맞는지 확인해 주세요.</p>';
     h += '<div class="layout"><div class="card"><h2 id="step-title" tabindex="-1">대화가 제대로 나뉘었는지 확인하세요</h2>' +
-      '<p class="hint" style="margin:0">역할이 틀렸으면 바꾸세요. 메시지를 제외하면 교수 화면에 제외한 개수가 표시돼요.</p>';
+      '<p class="hint" style="margin:0">역할이 틀렸으면 바꾸세요. 제외한 메시지는 결과 파일에서 빠져요.</p>';
     h += S.msgs.map(function (m, i) {
-      return '<div class="turn ' + m.role + (m.excluded ? ' ex' : '') + '"><div class="turn-head"><span class="role">' +
-        (m.role === 'user' ? '나' : 'AI') + ' <span class="tag">#' + (i + 1) + ' · 표시 "' + esc(m.label) + '"</span></span>' +
-        '<span class="ctl"><button type="button" class="btn ghost small" data-act="role" data-i="' + i + '">' + (m.role === 'user' ? 'AI로 바꾸기' : '나로 바꾸기') + '</button>' +
+      return '<div class="turn ' + m.role + (m.excluded ? ' ex' : '') + '"><div class="turn-head"><span class="role">' + (m.role === 'user' ? '학생' : 'AI') + ' <span class="tag">#' + (i + 1) + ' · 표시 "' + esc(m.label) + '"</span></span>' +
+        '<span class="ctl"><button type="button" class="btn ghost small" data-act="role" data-i="' + i + '">' + (m.role === 'user' ? 'AI로 바꾸기' : '학생으로 바꾸기') + '</button>' +
         '<label for="ex-' + i + '" style="font-size:13px"><input type="checkbox" id="ex-' + i + '" data-act="exclude" data-i="' + i + '"' + (m.excluded ? ' checked' : '') + '> 제외</label></span></div>' +
         '<div class="snip">' + esc(m.text.length > 400 ? m.text.slice(0, 400) + ' …' : m.text) + '</div></div>';
     }).join('') + '</div>';
-
-    h += '<div class="side card"><h2>세션 정보</h2><div class="field-grid">';
-    h += '<div><label class="field" for="f-service">서비스' + (S.meta.fromFile.service ? ' <span class="tag">파일에서 읽음</span>' : '') + '</label><select id="f-service">' +
-      ['Claude', 'ChatGPT', 'Gemini', '기타'].map(function (s) { return '<option' + (S.meta.service === s ? ' selected' : '') + '>' + s + '</option>'; }).join('') + '</select></div>';
-    h += '<div><label class="field" for="f-model">모델' + (S.meta.fromFile.model ? ' <span class="tag">파일에서 읽음</span>' : '') + '</label>' +
-      '<input type="text" id="f-model" value="' + esc(S.meta.model) + '" placeholder="모르면 비워 두세요"></div>';
-    h += '<div><label class="field" for="f-date">사용일' + (S.meta.fromFile.date ? ' <span class="tag">파일에서 읽음</span>' : '') + '</label>' +
-      '<input type="date" id="f-date" value="' + esc(S.meta.date) + '"></div>';
-    h += '<div><label class="field" for="f-link">공유 링크 <span class="tag">선택</span></label>' +
-      '<input type="url" id="f-link" value="' + esc(S.shareUrl) + '" placeholder="https://…"><p class="hint">서버가 링크를 대신 열지 않아요. 교수가 직접 열어 파일과 대조해요.</p></div></div>';
-    h += '<div style="margin-top:14px" id="prov-box"></div>';
-    h += '<p class="hint">파일에서 읽지 못한 값은 교수 화면에 "학생 입력"으로 표시돼요.</p>';
-    h += '<div class="row nav"><span></span><button type="button" class="btn" data-act="goto" data-step="3">다음: 가림·순화</button></div></div></div>';
+    h += '<div class="side"><div class="card"><h2>세션 정보</h2><div class="field-grid">' +
+      '<div><label class="field" for="f-service">서비스' + (S.meta.fromFile.service ? ' <span class="tag">파일에서 읽음</span>' : '') + '</label><select id="f-service">' +
+      ['Claude', 'ChatGPT', 'Gemini', '기타'].map(function (s) { return '<option' + (S.meta.service === s ? ' selected' : '') + '>' + s + '</option>'; }).join('') + '</select></div>' +
+      '<div><label class="field" for="f-model">모델' + (S.meta.fromFile.model ? ' <span class="tag">파일에서 읽음</span>' : '') + '</label><input type="text" id="f-model" value="' + esc(S.meta.model) + '" placeholder="모르면 비워 두세요"></div>' +
+      '<div><label class="field" for="f-date">사용일' + (S.meta.fromFile.date ? ' <span class="tag">파일에서 읽음</span>' : '') + '</label><input type="date" id="f-date" value="' + esc(S.meta.date) + '"></div></div>' +
+      '<p class="hint">결과 파일의 머리말에 들어가요. 비워 두면 생략돼요.</p>' +
+      '<div class="row nav"><span></span><button type="button" class="btn" data-act="goto" data-step="3">다음: 정리</button></div></div></div></div>';
     return h;
   }
+  function step3() {
+    var h = '<div class="layout"><div class="card"><h2 id="step-title" tabindex="-1">지우거나 바꿀 부분을 확인하세요</h2>' +
+      '<p class="hint" style="margin:0">노란 표시는 후보예요. 눌러서 처리 방식을 고르세요. 후보에 없는 글은 <b>드래그해서 직접 선택</b>하면 가리거나 지울 수 있어요.</p>';
+    h += S.msgs.map(function (m, i) {
+      if (m.excluded) return '<div class="turn ex"><span class="tag">#' + (i + 1) + ' · 제외한 메시지</span></div>';
+      var body = '<div class="body" data-msg="' + i + '" data-len="' + m.text.length + '">' + msgEditHTML(i) + '</div>';
+      if (m.role !== 'user') {
+        var open = S.cands.some(function (c) { return c.msg === i; }) || residual().some(function (r) { return r.msg === i; });
+        return '<details class="turn ai"' + (open ? ' open' : '') + '><summary class="role" style="cursor:pointer">AI 응답 #' + (i + 1) + ' <span class="tag">(펼치면 직접 선택해 가릴 수 있어요)</span></summary>' + body + '</details>';
+      }
+      return '<div class="turn user"><div class="turn-head"><span class="role">학생 <span class="tag">#' + (i + 1) + '</span></span></div>' + body + '</div>';
+    }).join('');
+    h += '</div>';
+    h += '<div class="side"><div class="card"><h2>찾을 항목</h2>' +
+      '<label class="toggle" for="tg-profanity"><input type="checkbox" id="tg-profanity" data-act="toggle-detect" data-k="profanity"' + (S.detectOn.profanity ? ' checked' : '') + '><span>욕설·비속어</span></label>' +
+      '<label class="toggle" for="tg-studentId"><input type="checkbox" id="tg-studentId" data-act="toggle-detect" data-k="studentId"' + (S.detectOn.studentId ? ' checked' : '') + '><span>학번 추정 숫자</span></label>' +
+      '<label class="toggle"><input type="checkbox" checked disabled><span>전화번호·이메일·주민번호 형식 <span class="tag">항상 켜짐, 자동으로 가려져요</span></span></label></div>';
+    h += '<div class="card"><h2>선택한 글</h2><div class="selbar" id="selbar" aria-live="polite"></div></div>';
+    h += '<div class="card"><h2>정리 목록</h2><div class="pills" id="counts"></div>' +
+      '<div class="ctl" style="margin-top:10px"><button type="button" class="btn ghost small" data-act="batch-soften">욕설: 추천 순화어로 모두 적용</button>' +
+      '<button type="button" class="btn ghost small" data-act="batch-mask">학번 추정: 모두 가림</button>' +
+      '<button type="button" class="linkbtn" data-act="manual-clear">직접 선택 모두 해제</button></div>' +
+      '<div class="clist" id="clist"></div></div>';
+    h += '<div class="card" id="editor" aria-live="polite"></div>';
+    h += '<div class="row"><button type="button" class="btn ghost" data-act="goto" data-step="2">이전</button><button type="button" class="btn" id="to4" data-act="goto" data-step="4">다음: 내보내기</button></div></div></div>';
+    return h;
+  }
+  function clistHTML() {
+    if (!S.cands.length) return '<p class="hint">탐지된 후보가 없어요.</p>';
+    return S.cands.map(function (c) {
+      var d = decOf(c), st = !d.ok ? '확인 전' : (c.auto ? '자동 가림' : MODE_LABEL[d.mode] + (d.mode === 'soften' ? ': ' + d.rep : ''));
+      return '<button type="button" class="crow" data-act="pick" data-key="' + esc(c.key) + '" aria-pressed="' + (S.selKey === c.key ? 'true' : 'false') + '">' +
+        '<span>#' + (c.msg + 1) + ' · ' + esc(c.text.length > 16 ? c.text.slice(0, 16) + '…' : c.text) + ' <span class="tag">' + esc(c.cat) + '</span></span><span class="st' + (d.ok ? '' : ' pend') + '">' + esc(st) + '</span></button>';
+    }).join('');
+  }
   function editorHTML() {
-    if (S.sel === null || !S.cands[S.sel]) return '<p class="hint">탐지된 후보가 없어요. 놓친 부분이 있다면 2단계에서 확인하세요.</p>';
-    var c = S.cands[S.sel], d = decOf(c);
-    var h = '<h3>“' + esc(c.text) + '” <span class="tag">' + esc(c.cat) + '</span></h3>';
+    var c = selCand();
+    if (!c) return '<p class="hint">목록이나 본문에서 항목을 선택하면 여기서 처리 방식을 고를 수 있어요.</p>';
+    var d = decOf(c);
+    var h = '<h3>“' + esc(c.text.length > 30 ? c.text.slice(0, 30) + '…' : c.text) + '” <span class="tag">' + esc(c.cat) + '</span></h3>';
     if (c.auto) return h + '<p class="hint">자동으로 가려지고 해제할 수 없어요.</p>';
+    if (c.manual) {
+      h += '<div class="ctl" role="group" aria-label="처리 방식">' + ['mask', 'delete'].map(function (m) {
+        return '<button type="button" class="chip" data-act="manual-mode" data-m="' + m + '" aria-pressed="' + (d.mode === m ? 'true' : 'false') + '">' + MODE_LABEL[m] + '</button>';
+      }).join('') + '<button type="button" class="linkbtn" data-act="manual-remove">선택 해제</button></div>';
+      h += '<p class="hint">' + (d.mode === 'mask' ? '결과 파일에서 이 글이 ' + (S.out.marks === 'show' ? '"{가림}"' : '"○○○"') + '로 바뀌어요.' : '결과 파일에서 이 글이 사라져요.') + '</p>';
+      return h;
+    }
     h += '<div class="ctl" role="group" aria-label="처리 방식">' + c.allow.map(function (m) {
       return '<button type="button" class="chip" data-act="mode-set" data-m="' + m + '" aria-pressed="' + (d.mode === m ? 'true' : 'false') + '">' + MODE_LABEL[m] + '</button>';
     }).join('') + '</div>';
@@ -519,123 +605,104 @@ details.ai > summary { cursor: pointer; color: var(--muted); font-size: 13px; }
         return '<button type="button" class="chip" data-act="rep-set" data-v="' + esc(w) + '" aria-pressed="' + (!d.custom && d.rep === w ? 'true' : 'false') + '">' + esc(w) + '</button>';
       }).join('') + '<button type="button" class="chip" data-act="rep-set" data-v="__custom" aria-pressed="' + (d.custom ? 'true' : 'false') + '">직접 입력</button></div>';
       if (d.custom) h += '<div style="margin-top:8px"><label class="field" for="cu">순화어 (8자까지)</label><input type="text" id="cu" maxlength="8" value="' + esc(d.rep || '') + '"></div>';
-      h += '<p class="hint">직접 입력하면 교수 화면에 "학생 지정"으로 표시돼요. 비속어는 쓸 수 없어요.</p>';
-      if (d.rep && hasBanned(d.rep)) h += '<p class="warnbox" role="alert">비속어는 순화어로 쓸 수 없어요. 다른 말로 바꿔 주세요.</p>';
+      h += '<p class="warnbox" id="cu-warn" role="alert"' + ((d.rep && hasBanned(d.rep)) ? '' : ' hidden') + '>비속어는 순화어로 쓸 수 없어요. 다른 말로 바꿔 주세요.</p>';
     }
-    if (d.mode === 'keep') h += '<p class="hint">원문 그대로 교수 화면에 보여요.</p>';
-    if (d.mode === 'mask') h += '<p class="hint">교수 화면에는 "가림: ' + esc(c.cat) + '"만 보이고, 가린 글자는 전달되지 않아요.</p>';
     if (!d.mode) h += '<p class="hint">처리 방식을 고르면 확인한 것으로 처리돼요.</p>';
     return h;
   }
-  function step3() {
-    var n = counts();
-    var h = lockNotice() + '<div class="layout"><div class="card"><h2 id="step-title" tabindex="-1">가리거나 순화할 부분을 확인하세요</h2>' +
-      '<p class="hint" style="margin:0">내가 쓴 메시지에서만 찾아요. AI 응답은 검사하지도 바꾸지도 않아요. 노란 표시를 누르면 오른쪽에서 처리 방식을 고를 수 있어요.</p>';
-    h += S.msgs.map(function (m, i) {
-      if (m.excluded) return '<div class="turn ex"><span class="tag">#' + (i + 1) + ' · 제외한 메시지</span></div>';
-      if (m.role !== 'user') {
-        return '<details class="turn ai ai-fold"><summary>AI 응답 #' + (i + 1) + ' 펼치기</summary><div class="snip" style="margin-top:6px">' + esc(m.text) + '</div></details>';
-      }
-      return '<div class="turn user"><div class="turn-head"><span class="role">나 <span class="tag">#' + (i + 1) + '</span></span></div><div class="body">' + msgEditHTML(i) + '</div></div>';
-    }).join('');
-    h += '</div>';
-    h += '<div class="side stack"><div class="card"><h2>처리 현황</h2><div class="pills" id="counts"></div>' +
-      '<div class="ctl" style="margin-top:10px"><button type="button" class="btn ghost small" data-act="batch-soften">욕설: 추천 순화어로 모두 적용</button>' +
-      '<button type="button" class="btn ghost small" data-act="batch-mask">학번 추정: 모두 가림</button></div>' +
-      '<div class="clist" id="clist"></div></div>' +
-      '<div class="card" id="editor" aria-live="polite"></div>' +
-      '<div class="row"><button type="button" class="btn ghost" data-act="goto" data-step="2">이전</button>' +
-      '<button type="button" class="btn" id="to4" data-act="goto" data-step="4">다음: 제출</button></div></div></div>';
-    return h;
-  }
-  function clistHTML() {
-    if (!S.cands.length) return '<p class="hint">탐지된 후보가 없어요.</p>';
-    return S.cands.map(function (c, i) {
-      var d = decOf(c), st = !d.ok ? '확인 전' : (c.auto ? '자동 가림' : MODE_LABEL[d.mode] + (d.mode === 'soften' ? ': ' + d.rep : ''));
-      return '<button type="button" class="crow" data-act="pick" data-i="' + i + '" aria-pressed="' + (S.sel === i ? 'true' : 'false') + '">' +
-        '<span>#' + (c.msg + 1) + ' · ' + esc(c.text) + ' <span class="tag">' + esc(c.cat) + '</span></span><span class="st' + (d.ok ? '' : ' pend') + '">' + esc(st) + '</span></button>';
-    }).join('');
+  function selbarHTML() {
+    var p = S.pendingSel;
+    if (S.selMsg) return '<span>' + esc(S.selMsg) + '</span>';
+    if (!p) return '<span class="hint" style="margin:0">본문에서 가리거나 지울 글을 드래그해서 선택하세요.</span>';
+    var t = p.text.length > 40 ? p.text.slice(0, 40) + '…' : p.text;
+    return '<div>선택: <q>' + esc(t) + '</q> <span class="tag">(#' + (p.msg + 1) + ')</span></div>' +
+      '<div class="ctl" style="margin-top:8px"><button type="button" class="btn small" data-act="sel-add" data-m="mask">가림</button><button type="button" class="btn ghost small" data-act="sel-add" data-m="delete">삭제</button><button type="button" class="linkbtn" data-act="sel-cancel">취소</button></div>';
   }
   function step4() {
-    var n = counts(), mc = msgCounts(), pv = provenance();
-    var h = lockNotice() + '<div class="layout"><div class="card"><h2 id="step-title" tabindex="-1">이 세션을 어떻게 썼는지 적고 제출하세요</h2>';
-    h += '<div style="margin-bottom:12px"><label class="field" for="q-purpose">용도</label><select id="q-purpose" style="max-width:240px">' +
-      ['자료조사', '구조 잡기', '개념 설명', '문장 수정', '코드', '기타'].map(function (p) { return '<option' + (S.purpose === p ? ' selected' : '') + '>' + p + '</option>'; }).join('') + '</select></div>';
-    h += '<div class="field-grid"><div><label class="field" for="q1">왜 이 대화를 했나요?</label><textarea id="q1">' + esc(S.q1) + '</textarea></div>' +
-      '<div><label class="field" for="q2">AI 답을 어떻게 확인했나요?</label><textarea id="q2">' + esc(S.q2) + '</textarea></div>' +
-      '<div><label class="field" for="q3">최종 글에 어떻게 반영했나요?</label><textarea id="q3">' + esc(S.q3) + '</textarea></div></div>';
-    h += '<div class="row nav"><button type="button" class="btn ghost" data-act="goto" data-step="3">이전</button>' +
-      '<span class="ctl"><button type="button" class="btn ghost" data-act="reset">처음부터</button><button type="button" class="btn" id="btn-submit" data-act="submit">제출하고 잠그기</button></span></div>';
-    h += '<p class="hint" id="submit-note"></p>';
-    h += '<div id="done" hidden style="margin-top:12px"><div class="lockbar">제출됐어요. 이 기록은 잠겼고, 이후 수정은 새 버전으로 남아요.</div>' +
-      '<p class="hint" style="margin-top:10px">교수용 열람 링크 (예시)</p><div class="ctl"><span class="mono" id="share-link">https://…/r/예시-7f3a</span>' +
-      '<button type="button" class="btn ghost small" data-act="copy">복사</button><button type="button" class="btn small" data-act="to-prof">교수 화면 보기</button>' +
-      '<button type="button" class="btn ghost small" data-act="new-version">새 버전으로 수정</button></div></div></div>';
-    h += '<div class="side card"><h2>제출 내용 요약</h2><dl class="kv">' +
-      '<dt>파일</dt><dd>' + esc(S.fileName) + '</dd>' +
-      '<dt>메시지</dt><dd>사용자 ' + mc.u + ' · AI ' + mc.a + ' · 제외 ' + mc.x + '</dd>' +
-      '<dt>가림·순화</dt><dd id="sum-counts"></dd>' +
-      '<dt>출처 수준</dt><dd><span class="level ' + pv.cls + '">' + esc(pv.name) + '</span></dd></dl>' +
-      '<p class="hint">제출하면 교수에게는 가림·순화된 본문만 전달돼요.</p></div></div>';
+    var n = counts(), res = residual(), mc = msgCounts();
+    var doc = buildDoc();
+    var blocked = n.pending > 0 || res.length > 0;
+    var h = '<div class="layout"><div class="card"><h2 id="step-title" tabindex="-1">내려받을 내용을 확인하세요</h2>' +
+      '<p class="hint" style="margin:0 0 10px">아래가 결과 파일의 내용이에요. 형식을 바꾸면 미리보기도 바뀌어요.</p>';
+    h += '<div id="preview">' + previewHTML(doc) + '</div>';
+    h += '<details style="margin-top:14px"><summary style="cursor:pointer;color:var(--accent);font-size:13px">변경 내역 보기 (원문 → 결과)</summary><div style="margin-top:8px">' + changesHTML() + '</div></details></div>';
+    h += '<div class="side"><div class="card"><h2>내보내기 설정</h2><div class="field-grid">' +
+      '<div><label class="field" for="o-format">출력 형식</label><select id="o-format"><option value="md"' + (S.out.format === 'md' ? ' selected' : '') + '>Markdown (.md)</option><option value="pdf"' + (S.out.format === 'pdf' ? ' selected' : '') + '>PDF (.pdf)</option></select></div>' +
+      '<div><label class="field" for="o-marks">변경 표시</label><select id="o-marks"><option value="show"' + (S.out.marks === 'show' ? ' selected' : '') + '>표시함 (가림·순화한 곳을 표시)</option><option value="hide"' + (S.out.marks === 'hide' ? ' selected' : '') + '>표시 안 함 (깔끔하게)</option></select><p class="hint">표시 안 함이면 받는 사람은 수정 여부를 알 수 없어요.</p></div>' +
+      (S.out.marks === 'show' ? '<label class="toggle" for="o-hash"><input type="checkbox" id="o-hash"' + (S.out.includeHash ? ' checked' : '') + '><span>원본 파일 해시를 머리말에 포함</span></label>' : '') +
+      '<div><label class="field" for="o-name">파일 이름</label><input type="text" id="o-name" value="' + esc(S.out.name) + '"><p class="hint">원본 이름에 개인정보가 있으면 바꿔 주세요.</p></div></div></div>';
+    h += '<div class="card"><h2>내보내기 전 점검</h2><div id="checks">' + checksHTML(n, res, mc) + '</div>' +
+      '<p class="warnbox">자동 탐지는 모든 개인정보를 찾는다고 보장할 수 없어요. 내려받기 전에 직접 확인하세요.</p></div>';
+    h += '<div class="card"><button type="button" class="btn wide" id="btn-export" data-act="export"' + (blocked ? ' disabled' : '') + '>' + exportLabel() + '</button>' +
+      (S.out.format === 'md' ? '<div class="ctl" style="margin-top:8px"><button type="button" class="btn ghost small" data-act="copy-md"' + (blocked ? ' disabled' : '') + '>마크다운 복사</button></div>' : '<p class="hint">PDF는 인쇄 창이 열려요. 대상을 "PDF로 저장"으로 고르세요.</p>') +
+      '<div id="done-note">' + doneHTML() + '</div></div>';
+    h += '<div class="row"><button type="button" class="btn ghost" data-act="goto" data-step="3">이전</button><button type="button" class="btn ghost" data-act="reset">작업 지우기</button></div></div></div>';
     return h;
   }
-  function refreshDynamic() {
-    var n = counts();
-    var el = $('#counts');
-    if (el) {
-      var h = '<span class="pill' + (n.pending ? ' warn' : ' ok') + '">확인 필요 ' + n.pending + '건</span><span class="pill">순화 ' + n.soften + '건</span>' +
-        '<span class="pill">가림 ' + n.mask + '건' + (n.auto ? ' (자동 ' + n.auto + ')' : '') + '</span><span class="pill">그대로 ' + n.keep + '건</span>';
-      if (n.custom) h += '<span class="pill">학생 지정 ' + n.custom + '건</span>';
-      el.innerHTML = h;
+  function exportLabel() { return S.out.format === 'md' ? 'Markdown 내려받기 (.md)' : 'PDF로 저장'; }
+  function previewHTML(doc) {
+    if (S.out.format === 'md') return '<pre class="pre" id="pv-md">' + esc(toMarkdown(doc)) + '</pre>';
+    return '<div class="paper" id="pv-pdf">' + toPaperHTML(doc) + '</div>';
+  }
+  function changesHTML() {
+    var rows = [];
+    S.cands.forEach(function (c) {
+      var d = decOf(c);
+      if (!d.ok || d.mode === 'keep') return;
+      rows.push('<div class="cmp"><span class="o">' + esc(c.text) + ' <span class="tag">#' + (c.msg + 1) + '</span></span><span>→</span><span>' + esc(d.mode === 'soften' ? d.rep : MODE_LABEL[d.mode]) + '</span></div>');
+    });
+    S.msgs.forEach(function (m, i) { if (m.excluded) rows.push('<div class="cmp"><span class="o">메시지 #' + (i + 1) + '</span><span>→</span><span>제외</span></div>'); });
+    return rows.length ? rows.join('') : '<p class="hint">바뀐 곳이 없어요.</p>';
+  }
+  function checksHTML(n, res, mc) {
+    var h = '<div class="pills">' +
+      '<span class="pill' + (n.pending ? ' warn' : ' ok') + '">확인 필요 ' + n.pending + '건</span>' +
+      '<span class="pill">순화 ' + n.soften + '</span><span class="pill">가림 ' + n.mask + '</span><span class="pill">삭제 ' + n.del + '</span><span class="pill">제외 ' + mc.x + '</span></div>';
+    if (n.aiEdits) h += '<p class="hint">AI 응답을 직접 고친 곳이 ' + n.aiEdits + '건 있어요.</p>';
+    if (res.length) {
+      h += '<p class="warnbox" role="alert">AI 응답에 개인정보 형식이 ' + res.length + '건 남아 있어요. 가림 처리해야 내보낼 수 있어요.</p>';
+      h += res.map(function (r, i) {
+        return '<div class="row" style="margin-top:6px"><span style="font-size:13px;overflow-wrap:anywhere">#' + (r.msg + 1) + ' · ' + esc(r.kind) + ' · ' + esc(r.text) + '</span>' +
+          '<button type="button" class="btn small" data-act="resid-mask" data-i="' + i + '">가림</button></div>';
+      }).join('');
+    } else if (n.pending === 0) {
+      h += '<p class="okbox">남은 개인정보 형식이 없어요.</p>';
     }
-    var cl = $('#clist'); if (cl) cl.innerHTML = clistHTML();
-    var ed = $('#editor'); if (ed) ed.innerHTML = editorHTML();
-    var to4 = $('#to4'); if (to4) to4.disabled = n.pending > 0;
-    var pb = $('#prov-box'); if (pb) { var pv = provenance(); pb.innerHTML = '<div class="eyebrow tag">교수 화면에 표시될 출처 수준</div><span class="level ' + pv.cls + '">' + esc(pv.name) + '</span><p class="hint">' + esc(pv.why) + '</p>'; }
-    var sc = $('#sum-counts'); if (sc) sc.textContent = '순화 ' + n.soften + ' · 가림 ' + n.mask + ' · 그대로 ' + n.keep + (n.pending ? ' · 확인 전 ' + n.pending : '');
-    var btn = $('#btn-submit');
-    if (btn) {
-      var ready = n.pending === 0 && S.q1.trim() && S.q2.trim() && S.q3.trim();
-      btn.disabled = !ready || S.submitted;
-      var note = $('#submit-note');
-      if (note) note.textContent = n.pending ? '3단계에서 확인이 필요한 항목 ' + n.pending + '건이 남았어요.' : (!ready ? '세 가지 질문에 모두 답해야 제출할 수 있어요.' : '');
-      var dn = $('#done'); if (dn) dn.hidden = !S.submitted;
-    }
+    if (n.pending) h += '<p class="warnbox" role="alert">3단계에서 확인이 필요한 항목이 남아 있어요.</p>';
+    return h;
+  }
+  function doneHTML() {
+    if (!S.done) return '';
+    return '<p class="okbox" role="status">' + esc(S.done.name) + ' 저장을 시작했어요. 파일이 보이지 않으면 브라우저의 다운로드 설정을 확인하세요. 이 파일을 교수님께 보내면 돼요. 작업이 끝났으면 "작업 지우기"를 눌러 주세요.</p>';
   }
 
-  /* ---------- 교수 화면 ---------- */
-  function profView() {
-    if (!S.parsed) {
-      return '<div class="card" style="margin-top:20px"><p>학생이 아직 파일을 올리지 않았어요. 학생 화면에서 파일을 올리면 교수에게 보이는 화면이 여기에 나타나요.</p>' +
-        '<p style="margin-top:10px"><button class="btn" type="button" data-act="sample-prof">예시 파일로 바로 보기</button></p></div>';
-    }
-    var n = counts(), mc = msgCounts(), pv = provenance();
-    var stu = function (v, from) { return v ? esc(v) + (from ? '' : ' <span class="tag">(학생 입력)</span>') : '<span class="tag">미입력</span>'; };
-    var h = '<div class="stack" style="margin-top:20px"><div class="lockbar">' + (S.submitted ? '제출됨 · 잠금. 이 화면이 교수에게 열리는 모습이에요.' : '미리보기: 학생이 제출하면 이 화면이 교수에게 열려요.') + '</div>';
-    h += '<div class="card"><div class="tag">과제 정보</div><h2>교양 철학 · 아리스토텔레스의 플라톤 비판 보고서</h2>' +
-      '<div class="meta"><span>학생 A (예시)</span><span>버전 ' + S.version + (S.version > 1 ? ' (이전 제출본 ' + (S.version - 1) + '개 보관)' : '') + '</span><span>제출 ' + (S.submitted ? '2026-12-03 21:40 KST (예시)' : '제출 전') + '</span></div></div>';
-    h += '<div class="card"><h2>출처 수준</h2><span class="level ' + pv.cls + '">' + esc(pv.name) + '</span><p class="hint">' + esc(pv.why) + '</p>' +
-      (S.shareUrl && pv.name === '원본 링크 첨부' ? '<p style="margin-top:8px" class="mono">' + esc(S.shareUrl) + '</p>' : '') +
-      '<p class="hint">이 보고서는 학생이 직접 올린 기록이며 사실을 증명하는 문서가 아니에요.</p></div>';
-    h += '<div class="card"><h2>한눈에 보기</h2><dl class="kv">' +
-      '<dt>서비스</dt><dd>' + stu(S.meta.service, S.meta.fromFile.service) + '</dd>' +
-      '<dt>모델</dt><dd>' + stu(S.meta.model, S.meta.fromFile.model) + '</dd>' +
-      '<dt>사용일</dt><dd>' + stu(S.meta.date, S.meta.fromFile.date) + '</dd>' +
-      '<dt>용도</dt><dd>' + esc(S.purpose) + '</dd>' +
-      '<dt>메시지</dt><dd>사용자 ' + mc.u + '개 · AI ' + mc.a + '개 · <b>제외 ' + mc.x + '개</b></dd>' +
-      '<dt>가림·순화</dt><dd>순화 ' + n.soften + '건 · 가림 ' + n.mask + '건' + (n.custom ? ' · 학생 지정 ' + n.custom + '건' : '') + (n.keep ? ' · 그대로 ' + n.keep + '건' : '') + (n.pending ? ' · 확인 전 ' + n.pending + '건' : '') + '</dd></dl>' +
-      '<div class="legend"><span><span class="soft" style="cursor:default">점선 밑줄</span> 학생이 순화함</span><span><span class="redact">가림: 범주</span> 가려진 부분</span></div></div>';
-    h += '<div class="card"><h2>대화 전체</h2>' + S.msgs.map(function (m, i) {
-      if (m.excluded) return '<div class="turn ex"><span class="tag">#' + (i + 1) + ' · 학생이 제외한 메시지 (내용 비공개)</span></div>';
-      return '<div class="turn ' + m.role + '"><div class="turn-head"><span class="role">' + (m.role === 'user' ? '학생' : esc(S.meta.service)) + ' <span class="tag">#' + (i + 1) + '</span></span></div>' +
-        '<div class="body">' + msgFinalHTML(i) + '</div></div>';
-    }).join('') + '</div>';
-    h += '<div class="card"><h2>학생 기록</h2><dl class="kv"><dt>왜 했나</dt><dd>' + esc(S.q1) + '</dd><dt>확인 방법</dt><dd>' + esc(S.q2) + '</dd><dt>반영 방식</dt><dd>' + esc(S.q3) + '</dd></dl></div>';
-    h += '<div class="card"><h2>기록 무결성</h2><dl class="kv"><dt>업로드 파일</dt><dd>' + esc(S.fileName) + '</dd>' +
-      '<dt>원본 파일 해시</dt><dd class="mono">' + esc(shortHash(S.fileHash)) + ' <span class="tag">(이 브라우저에서 계산한 값)</span></dd>' +
-      '<dt>상태</dt><dd>' + (S.submitted ? '제출 후 잠금됨. 이후 수정은 새 버전으로 기록' : '제출 전') + '</dd></dl>' +
-      '<p class="hint" style="margin-top:10px">순화하거나 가린 부분은 위처럼 표시되고 원문 해시는 보관돼요. 필요하면 학생에게 원본 파일과 공유 링크 제시를 요청할 수 있어요.</p></div></div>';
-    return h;
+  /* ---------- 내보내기 동작 ---------- */
+  function triggerDownload(blob, name) {
+    var url = URL.createObjectURL(blob), a = document.createElement('a');
+    a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
+  }
+  function printHtml(html) {
+    var fr = document.createElement('iframe');
+    fr.setAttribute('aria-hidden', 'true'); fr.style.cssText = 'position:fixed;width:0;height:0;border:0;right:0;bottom:0';
+    document.body.appendChild(fr);
+    fr.srcdoc = html;
+    fr.onload = function () {
+      try { fr.contentWindow.focus(); fr.contentWindow.print(); } catch (e) { announce('인쇄 창을 열지 못했어요.'); }
+      setTimeout(function () { fr.remove(); }, 4000);
+    };
+  }
+  function doExport() {
+    var n = counts();
+    if (n.pending > 0 || residual().length > 0) { announce('내보내기 전에 점검 항목을 먼저 해결해 주세요.'); return; }
+    var doc = buildDoc(), name = safeName(S.out.name) + (S.out.format === 'md' ? '.md' : '.pdf');
+    try {
+      if (S.out.format === 'md') triggerDownload(new Blob([toMarkdown(doc)], { type: 'text/markdown;charset=utf-8' }), name);
+      else printHtml(printDocument(doc));
+      S.done = { name: name, format: S.out.format };
+      announce(name + ' 저장을 시작했어요.');
+    } catch (e) { announce('내려받지 못했어요. 다시 시도해 주세요.'); }
+    renderAll();
   }
 
   /* ---------- 렌더와 이벤트 ---------- */
@@ -644,22 +711,26 @@ details.ai > summary { cursor: pointer; color: var(--muted); font-size: 13px; }
     var html = S.step === 1 ? step1() : S.step === 2 ? step2() : S.step === 3 ? step3() : step4();
     var ae = document.activeElement && document.activeElement.id;
     $('#step-body').innerHTML = html;
-    $('#prof-body').innerHTML = profView();
     refreshDynamic();
-    applyLock();
     wireDrop();
     if (S.focusTitle) { S.focusTitle = false; var t = $('#step-title'); if (t) t.focus(); }
     else if (ae) { var el = document.getElementById(ae); if (el && el.focus) el.focus(); }
   }
-  var EDIT_ACTS = ['role', 'mode-set', 'rep-set', 'batch-soften', 'batch-mask', 'replace', 'submit'];
-  function applyLock() {
-    if (!S.submitted) return;
-    var scope = $('#step-body');
-    Array.prototype.forEach.call(scope.querySelectorAll('input, select, textarea'), function (el) { el.disabled = true; });
-    Array.prototype.forEach.call(scope.querySelectorAll('[data-act]'), function (el) {
-      if (EDIT_ACTS.indexOf(el.getAttribute('data-act')) >= 0) el.disabled = true;
-    });
+  function countsPillsHTML(n) {
+    var h = '<span class="pill' + (n.pending ? ' warn' : ' ok') + '">확인 필요 ' + n.pending + '건</span><span class="pill">순화 ' + n.soften + '건</span>' +
+      '<span class="pill">가림 ' + n.mask + '건' + (n.auto ? ' (자동 ' + n.auto + ')' : '') + '</span><span class="pill">삭제 ' + n.del + '건</span><span class="pill">그대로 ' + n.keep + '건</span>';
+    if (n.custom) h += '<span class="pill">학생 지정 ' + n.custom + '건</span>';
+    return h;
   }
+  function refreshDynamic() {
+    var n = counts();
+    var el = $('#counts'); if (el) el.innerHTML = countsPillsHTML(n);
+    var cl = $('#clist'); if (cl) cl.innerHTML = clistHTML();
+    var ed = $('#editor'); if (ed) ed.innerHTML = editorHTML();
+    var sb = $('#selbar'); if (sb) sb.innerHTML = selbarHTML();
+    var to4 = $('#to4'); if (to4) to4.disabled = n.pending > 0;
+  }
+  function refreshSelOnly() { var sb = $('#selbar'); if (sb) sb.innerHTML = selbarHTML(); }
   function wireDrop() {
     var drop = $('#drop'), inp = $('#file-input');
     if (inp) inp.addEventListener('change', function () { handleFile(inp.files && inp.files[0]); });
@@ -673,115 +744,156 @@ details.ai > summary { cursor: pointer; color: var(--muted); font-size: 13px; }
       });
     }
   }
-  function setDec(c, patch) {
-    var cur = S.dec[c.key] || {};
-    S.dec[c.key] = Object.assign({}, cur, patch);
-  }
-  function pick(i) {
-    S.sel = i; renderAll();
-    var mk = document.getElementById('mk-' + i);
+  function setDec(c, patch) { S.dec[c.key] = Object.assign({}, S.dec[c.key] || {}, patch); }
+  function pick(key) {
+    S.selKey = key; renderAll();
+    var mk = document.getElementById('mk-' + key);
     if (mk && mk.scrollIntoView) mk.scrollIntoView({ block: 'center', behavior: REDUCED ? 'auto' : 'smooth' });
   }
+
+  /* ---------- 직접 선택 ---------- */
+  function bodyOf(node) {
+    while (node && node !== document) {
+      if (node.nodeType === 1 && node.classList && node.classList.contains('body') && node.hasAttribute('data-msg')) return node;
+      node = node.parentNode;
+    }
+    return null;
+  }
+  function posIn(body, node, off) {
+    if (node === body) {
+      var ch = body.childNodes[off];
+      if (ch && ch.nodeType === 1 && ch.hasAttribute('data-s')) return +ch.getAttribute('data-s');
+      if (!ch) return +body.getAttribute('data-len');
+      return null;
+    }
+    var el = node.nodeType === 3 ? node.parentNode : node;
+    while (el && el !== body && !el.hasAttribute('data-s')) el = el.parentNode;
+    if (!el || el === body) return null;
+    var s = +el.getAttribute('data-s');
+    if (el.classList.contains('mk')) return (node.nodeType === 3 && off === 0) ? s : +el.getAttribute('data-e');
+    if (node.nodeType === 3) return s + off;
+    return s + (off ? el.textContent.length : 0);
+  }
+  function captureSelection() {
+    S.selMsg = '';
+    var sel = window.getSelection();
+    if (!sel || sel.rangeCount === 0 || sel.isCollapsed) { S.pendingSel = null; refreshSelOnly(); return; }
+    var r = sel.getRangeAt(0), b1 = bodyOf(r.startContainer), b2 = bodyOf(r.endContainer);
+    if (!b1 || b1 !== b2) { S.pendingSel = null; S.selMsg = '한 메시지 안에서만 선택할 수 있어요.'; refreshSelOnly(); return; }
+    var a = posIn(b1, r.startContainer, r.startOffset), z = posIn(b1, r.endContainer, r.endOffset);
+    if (a === null || z === null) { S.pendingSel = null; refreshSelOnly(); return; }
+    if (a > z) { var t = a; a = z; z = t; }
+    var msg = +b1.getAttribute('data-msg'), text = S.msgs[msg].text;
+    while (a < z && /\s/.test(text.charAt(a))) a++;
+    while (z > a && /\s/.test(text.charAt(z - 1))) z--;
+    if (z <= a) { S.pendingSel = null; refreshSelOnly(); return; }
+    S.pendingSel = { msg: msg, start: a, end: z, text: text.slice(a, z) };
+    refreshSelOnly();
+  }
+  function addManual(mode) {
+    var p = S.pendingSel;
+    if (!p) return;
+    var conflict = S.cands.some(function (c) { return c.msg === p.msg && overlaps(c, p); });
+    if (conflict) { S.selMsg = '이미 후보로 잡힌 구간과 겹쳐요. 그 후보를 눌러서 처리하세요.'; S.pendingSel = null; refreshSelOnly(); return; }
+    var id = S.mid++;
+    S.manual.push({ id: id, msg: p.msg, start: p.start, end: p.end, text: p.text, mode: mode });
+    S.pendingSel = null; S.selMsg = '';
+    try { window.getSelection().removeAllRanges(); } catch (e) {}
+    detect(); S.selKey = 'm' + id; renderAll();
+    announce('직접 선택한 글을 ' + MODE_LABEL[mode] + ' 처리했어요.');
+  }
+  function manualOf(c) { for (var i = 0; i < S.manual.length; i++) if (S.manual[i].id === c.mid) return S.manual[i]; return null; }
+
   document.addEventListener('click', function (e) {
     var t = e.target.closest('[data-act]');
     if (!t) return;
     var act = t.getAttribute('data-act'), i = +t.getAttribute('data-i');
-    if (S.submitted && EDIT_ACTS.indexOf(act) >= 0) { announce('제출한 기록은 수정할 수 없어요. 새 버전으로 수정하세요.'); return; }
-    if (act === 'new-version') {
-      S.version += 1; S.submitted = false; S.step = 2; S.focusTitle = true;
-      announce('버전 ' + S.version + '을 만들었어요. 수정한 뒤 다시 제출하세요.');
-      renderAll(); return;
-    }
     if (act === 'goto') {
       var k = +t.getAttribute('data-step');
-      if (S.submitted && k === 1) return;
       if (k >= 2 && !S.parsed) { fail('먼저 파일을 올려 주세요.'); return; }
       if (k === 4 && counts().pending > 0) return;
       if (k > S.maxStep) S.maxStep = k;
-      S.step = k; S.err = ''; S.focusTitle = true; renderAll();
+      S.step = k; S.err = ''; S.focusTitle = true; S.pendingSel = null; S.selMsg = ''; renderAll();
     }
     if (act === 'svc') { S.svcTab = t.getAttribute('data-v'); renderAll(); }
-    if (act === 'sample' || act === 'sample-prof') loadSample();
+    if (act === 'sample') loadSample();
     if (act === 'replace') { var keep = S.svcTab; S = fresh(); S.svcTab = keep; renderAll(); }
     if (act === 'role') { S.msgs[i].role = S.msgs[i].role === 'user' ? 'ai' : 'user'; detect(); renderAll(); }
-    if (act === 'pick') pick(i);
-    if (act === 'mode-set' && S.sel !== null) {
-      var c = S.cands[S.sel], m = t.getAttribute('data-m');
+    if (act === 'pick') pick(t.getAttribute('data-key'));
+    if (act === 'mode-set') {
+      var c = selCand(); if (!c) return;
+      var m = t.getAttribute('data-m');
       setDec(c, { mode: m, rep: m === 'soften' ? ((S.dec[c.key] && S.dec[c.key].rep) || c.sug[0] || '') : '', custom: false });
       renderAll();
     }
-    if (act === 'rep-set' && S.sel !== null) {
-      var c2 = S.cands[S.sel], v = t.getAttribute('data-v');
+    if (act === 'rep-set') {
+      var c2 = selCand(); if (!c2) return;
+      var v = t.getAttribute('data-v');
       if (v === '__custom') setDec(c2, { mode: 'soften', custom: true, rep: '' });
       else setDec(c2, { mode: 'soften', custom: false, rep: v });
       renderAll();
     }
     if (act === 'batch-soften') {
-      S.cands.forEach(function (c3) { if (c3.allow.indexOf('soften') >= 0 && c3.sug.length) setDec(c3, { mode: 'soften', rep: c3.sug[0], custom: false }); });
-      S.sel = firstPending(); renderAll();
+      S.cands.forEach(function (c3) { if (!c3.manual && c3.allow.indexOf('soften') >= 0 && c3.sug.length) setDec(c3, { mode: 'soften', rep: c3.sug[0], custom: false }); });
+      S.selKey = firstPendingKey(); renderAll();
     }
     if (act === 'batch-mask') {
       S.cands.forEach(function (c4) { if (c4.cat.indexOf('학번') >= 0) setDec(c4, { mode: 'mask' }); });
-      S.sel = firstPending(); renderAll();
+      S.selKey = firstPendingKey(); renderAll();
     }
-    if (act === 'submit' && !t.disabled) { S.submitted = true; announce('제출했어요.'); renderAll(); }
-    if (act === 'reset') { S = fresh(); renderAll(); }
-    if (act === 'copy') {
-      var txt = $('#share-link') ? $('#share-link').textContent : '';
-      try { navigator.clipboard.writeText(txt).then(function () { announce('링크를 복사했어요.'); }, function () { announce('복사하지 못했어요. 링크를 직접 선택해 복사하세요.'); }); }
-      catch (err) { announce('복사하지 못했어요. 링크를 직접 선택해 복사하세요.'); }
+    if (act === 'sel-add') addManual(t.getAttribute('data-m'));
+    if (act === 'sel-cancel') { S.pendingSel = null; S.selMsg = ''; try { window.getSelection().removeAllRanges(); } catch (er) {} refreshSelOnly(); }
+    if (act === 'manual-mode') { var cc = selCand(); var mm = cc && manualOf(cc); if (mm) { mm.mode = t.getAttribute('data-m'); detect(); renderAll(); } }
+    if (act === 'manual-remove') { var c5 = selCand(); if (c5 && c5.manual) { S.manual = S.manual.filter(function (x) { return x.id !== c5.mid; }); detect(); renderAll(); } }
+    if (act === 'manual-clear') { S.manual = []; detect(); renderAll(); }
+    if (act === 'resid-mask') {
+      var r = residual()[i];
+      if (r) { var id = S.mid++; S.manual.push({ id: id, msg: r.msg, start: r.start, end: r.end, text: r.text, mode: 'mask' }); detect(); renderAll(); announce('AI 응답의 개인정보 형식을 가렸어요.'); }
     }
-    if (act === 'to-prof') { location.hash = 'prof'; show('prof'); }
+    if (act === 'export') doExport();
+    if (act === 'copy-md') {
+      var txt = toMarkdown(buildDoc());
+      try { navigator.clipboard.writeText(txt).then(function () { announce('마크다운을 복사했어요.'); }, function () { announce('복사하지 못했어요. 미리보기를 직접 선택해 복사하세요.'); }); }
+      catch (er2) { announce('복사하지 못했어요. 미리보기를 직접 선택해 복사하세요.'); }
+    }
+    if (act === 'reset') { S = fresh(); announce('작업을 지웠어요.'); renderAll(); }
   });
   document.addEventListener('change', function (e) {
     var t = e.target, act = t.getAttribute && t.getAttribute('data-act'), i = +(t.getAttribute && t.getAttribute('data-i'));
-    if (S.submitted) return;
     if (act === 'exclude') { S.msgs[i].excluded = t.checked; detect(); renderAll(); return; }
-    if (t.id === 'f-service') { S.meta.service = t.value; $('#prof-body').innerHTML = profView(); }
-    if (t.id === 'q-purpose') { S.purpose = t.value; $('#prof-body').innerHTML = profView(); }
+    if (act === 'toggle-detect') { S.detectOn[t.getAttribute('data-k')] = t.checked; detect(); renderAll(); return; }
+    if (t.id === 'f-service') S.meta.service = t.value;
+    if (t.id === 'o-format') { S.out.format = t.value; S.done = null; renderAll(); }
+    if (t.id === 'o-marks') { S.out.marks = t.value; S.done = null; renderAll(); }
+    if (t.id === 'o-hash') { S.out.includeHash = t.checked; S.done = null; renderAll(); }
   });
   document.addEventListener('input', function (e) {
     var t = e.target;
-    if (S.submitted) return;
-    if (t.id === 'cu' && S.sel !== null) {
-      setDec(S.cands[S.sel], { mode: 'soften', custom: true, rep: t.value.trim() });
+    if (t.id === 'cu') {
+      var c = selCand(); if (!c) return;
+      setDec(c, { mode: 'soften', custom: true, rep: t.value.trim() });
       var cl = $('#clist'); if (cl) cl.innerHTML = clistHTML();
-      var c = $('#counts'); refreshDynamicCounts();
-      $('#prof-body').innerHTML = profView();
-      var mk = document.getElementById('mk-' + S.sel); if (mk) mk.textContent = candLabel(S.cands[S.sel]);
+      var n = counts(), el = $('#counts'); if (el) el.innerHTML = countsPillsHTML(n);
+      var mk = document.getElementById('mk-' + c.key); if (mk) { mk.textContent = candLabel(c); mk.className = 'mk' + (decOf(c).ok ? ' done' : '') + ' sel'; }
+      var to4 = $('#to4'); if (to4) to4.disabled = n.pending > 0;
+      var cw = $('#cu-warn'); if (cw) cw.hidden = !hasBanned(t.value);
       return;
     }
     if (t.id === 'f-model') S.meta.model = t.value;
     if (t.id === 'f-date') S.meta.date = t.value;
-    if (t.id === 'f-link') { S.shareUrl = t.value.trim(); var pb = $('#prov-box'); if (pb) { var pv = provenance(); pb.innerHTML = '<div class="eyebrow tag">교수 화면에 표시될 출처 수준</div><span class="level ' + pv.cls + '">' + esc(pv.name) + '</span><p class="hint">' + esc(pv.why) + '</p>'; } }
-    if (t.id === 'q1') S.q1 = t.value;
-    if (t.id === 'q2') S.q2 = t.value;
-    if (t.id === 'q3') S.q3 = t.value;
-    if (/^(f-|q)/.test(t.id || '')) { var btn = $('#btn-submit'); if (btn) { var n = counts(); btn.disabled = !(n.pending === 0 && S.q1.trim() && S.q2.trim() && S.q3.trim()) || S.submitted; } $('#prof-body').innerHTML = profView(); }
+    if (t.id === 'o-name') S.out.name = t.value;
   });
-  function refreshDynamicCounts() {
-    var n = counts(), el = $('#counts');
-    if (!el) return;
-    var h = '<span class="pill' + (n.pending ? ' warn' : ' ok') + '">확인 필요 ' + n.pending + '건</span><span class="pill">순화 ' + n.soften + '건</span>' +
-      '<span class="pill">가림 ' + n.mask + '건' + (n.auto ? ' (자동 ' + n.auto + ')' : '') + '</span><span class="pill">그대로 ' + n.keep + '건</span>';
-    if (n.custom) h += '<span class="pill">학생 지정 ' + n.custom + '건</span>';
-    el.innerHTML = h;
-    var to4 = $('#to4'); if (to4) to4.disabled = n.pending > 0;
+  function onPointerEnd(e) {
+    if (S.step !== 3) return;
+    var inBody = !!bodyOf(e.target);
+    var sel = window.getSelection();
+    var hasSel = sel && sel.rangeCount > 0 && !sel.isCollapsed && bodyOf(sel.getRangeAt(0).startContainer);
+    if (inBody || hasSel) setTimeout(captureSelection, 0);
   }
-
-  function show(name) {
-    var stu = name !== 'prof';
-    $('#view-student').hidden = !stu;
-    $('#view-prof').hidden = stu;
-    $('#tab-student').setAttribute('aria-pressed', stu ? 'true' : 'false');
-    $('#tab-prof').setAttribute('aria-pressed', stu ? 'false' : 'true');
-    if (!stu) $('#prof-body').innerHTML = profView();
-  }
-  $('#tab-student').addEventListener('click', function () { location.hash = 'student'; show('student'); });
-  $('#tab-prof').addEventListener('click', function () { location.hash = 'prof'; show('prof'); });
-  window.addEventListener('hashchange', function () { show(location.hash.replace('#', '')); });
+  document.addEventListener('mouseup', onPointerEnd);
+  document.addEventListener('touchend', onPointerEnd);
+  document.addEventListener('keyup', function (e) { if (e.shiftKey || e.key === 'Shift') onPointerEnd(e); });
 
   renderAll();
-  show(location.hash.replace('#', ''));
 })();
 </script>
