@@ -1,0 +1,8 @@
+node_modules/
+.env
+.env.*
+*.log
+.DS_Store
+# 실제 AI 대화 내보내기 파일은 개인정보가 들어 있으므로 절대 커밋하지 않는다.
+samples-private/
+*.private.md

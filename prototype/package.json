@@ -1,0 +1,8 @@
+{
+  "name": "ai-usage-log-prototype-tests",
+  "private": true,
+  "version": "0.0.0",
+  "description": "프로토타입(ai-log-mockup.html)의 화면 흐름 자동 테스트",
+  "scripts": { "test": "node tests/flow-test.js" },
+  "devDependencies": { "jsdom": "^24.0.0" }
+}

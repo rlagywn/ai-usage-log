@@ -1,0 +1,787 @@
+<title>AI 활용 기록장</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Layout concept: 업로드형 도구 사이트의 관례를 따른다. 1단계는 큰 드롭 영역 하나로 시작하고,
+   올린 뒤에는 드롭 영역이 파일 카드로 바뀌며 대화 본문이 화면 중심, 설정과 후보는 오른쪽 패널이 된다.
+   형광펜(후보)과 검은 막대(가림)는 서류 교정 작업의 시각 언어. */
+:root {
+  --bg: #F4F6F8;
+  --surface: #FFFFFF;
+  --surface-2: #EBEFF3;
+  --ink: #18212B;
+  --muted: #586473;
+  --line: #D8DEE6;
+  --accent: #0E6B73;
+  --accent-ink: #FFFFFF;
+  --accent-soft: #D9EEF0;
+  --mark: #FFE58A;
+  --mark-ink: #18212B;
+  --redact-bg: #18212B;
+  --redact-fg: #F4F6F8;
+  --redact-bd: #18212B;
+  --warn: #8A5200;
+  --warn-soft: #FFF1D6;
+  --font-ui: 'IBM Plex Sans KR', system-ui, -apple-system, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0F141A; --surface: #171E27; --surface-2: #1F2833; --ink: #E7ECF2; --muted: #9AA7B6; --line: #2A3441;
+    --accent: #5CC3C9; --accent-ink: #0B1217; --accent-soft: #16353A;
+    --mark: #6B5A12; --mark-ink: #FFF3C4;
+    --redact-bg: #05080B; --redact-fg: #9AA7B6; --redact-bd: #3A4656;
+    --warn: #F2B35A; --warn-soft: #3A2B0E;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0F141A; --surface: #171E27; --surface-2: #1F2833; --ink: #E7ECF2; --muted: #9AA7B6; --line: #2A3441;
+  --accent: #5CC3C9; --accent-ink: #0B1217; --accent-soft: #16353A;
+  --mark: #6B5A12; --mark-ink: #FFF3C4;
+  --redact-bg: #05080B; --redact-fg: #9AA7B6; --redact-bd: #3A4656;
+  --warn: #F2B35A; --warn-soft: #3A2B0E;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font-family: var(--font-ui); font-size: 14px; line-height: 1.6; }
+.wrap {
+  max-width: 1120px; margin: 0 auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 16px 64px;
+}
+h1 { font-size: 28px; line-height: 1.3; font-weight: 600; margin: 0; text-wrap: balance; }
+h2 { font-size: 16px; font-weight: 600; margin: 0 0 10px; text-wrap: balance; }
+h3 { font-size: 14px; font-weight: 600; margin: 0 0 8px; }
+p { margin: 0; }
+.sub, .hint { color: var(--muted); }
+.hint { font-size: 12px; margin-top: 6px; }
+.topbar { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: space-between; }
+.brand { font-weight: 600; }
+.tabs { display: flex; gap: 6px; }
+.tab, .stepbtn {
+  font: inherit; font-weight: 500; padding: 6px 12px; border-radius: 6px; cursor: pointer;
+  border: 1px solid var(--line); background: var(--surface); color: var(--ink);
+}
+.tab[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.banner { margin-top: 12px; padding: 8px 12px; border-radius: 6px; background: var(--warn-soft); color: var(--warn); font-size: 13px; }
+.stepper { display: flex; gap: 6px; margin-top: 18px; flex-wrap: wrap; }
+.stepbtn { font-size: 13px; }
+.stepbtn[aria-current="step"] { border-color: var(--accent); background: var(--accent-soft); }
+.stepbtn:disabled { color: var(--muted); cursor: not-allowed; background: var(--surface-2); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.hero { max-width: 720px; margin: 36px auto 0; text-align: center; }
+.hero .sub { margin-top: 10px; font-size: 15px; }
+.drop {
+  display: block; margin-top: 24px; border: 2px dashed var(--line); border-radius: 12px; padding: 36px 16px;
+  background: var(--surface); cursor: pointer; text-align: center;
+}
+.drop:hover, .drop.over { border-color: var(--accent); background: var(--accent-soft); }
+.drop svg { width: 36px; height: 36px; stroke: var(--accent); fill: none; stroke-width: 1.6; }
+.drop .big { display: block; font-size: 16px; font-weight: 500; margin-top: 8px; }
+.drop .small { display: block; font-size: 13px; color: var(--muted); margin-top: 4px; }
+.alt { margin-top: 12px; display: flex; gap: 12px; align-items: center; justify-content: center; flex-wrap: wrap; font-size: 13px; color: var(--muted); }
+.linkbtn { font: inherit; font-size: 13px; color: var(--accent); background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; }
+.trust { margin: 22px 0 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; text-align: left; }
+.trust li { font-size: 13px; color: var(--muted); padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+.trust b { display: block; color: var(--ink); font-weight: 500; }
+.how { max-width: 720px; margin: 36px auto 0; }
+.svc { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+.chip { font: inherit; padding: 4px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; }
+.chip[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); }
+.chip:disabled { cursor: not-allowed; color: var(--muted); }
+ol.steps { margin: 0; padding: 0; list-style: none; counter-reset: s; display: grid; gap: 10px; }
+ol.steps li { counter-increment: s; display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 10px; }
+ol.steps li::before {
+  content: counter(s); width: 24px; height: 24px; border-radius: 50%; background: var(--accent); color: var(--accent-ink);
+  font-size: 12px; font-weight: 600; display: flex; align-items: center; justify-content: center; margin-top: 2px;
+}
+.faq { margin-top: 18px; display: grid; gap: 8px; }
+.faq details { border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; background: var(--surface); }
+.faq summary { cursor: pointer; font-weight: 500; }
+.faq p { color: var(--muted); margin-top: 6px; font-size: 13px; }
+
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 16px; min-width: 0; }
+.layout { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 16px; margin-top: 16px; align-items: start; }
+@media (max-width: 880px) { .layout { grid-template-columns: minmax(0, 1fr); } }
+.stack { display: grid; gap: 16px; min-width: 0; }
+.side { position: sticky; top: 8px; }
+@media (max-width: 880px) { .side { position: static; } }
+.filecard { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: space-between; }
+.fname { font-weight: 500; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.meta { display: flex; flex-wrap: wrap; gap: 4px 14px; color: var(--muted); font-size: 12px; }
+.btn { font: inherit; font-weight: 500; padding: 8px 16px; border-radius: 6px; border: 1px solid var(--accent); background: var(--accent); color: var(--accent-ink); cursor: pointer; }
+.btn.ghost { background: var(--surface); color: var(--ink); border-color: var(--line); }
+.btn.small { padding: 3px 10px; font-size: 13px; }
+.btn:disabled { opacity: .45; cursor: not-allowed; }
+.row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
+.nav { margin-top: 16px; }
+.turn { border-left: 3px solid var(--line); padding: 6px 0 6px 12px; margin-top: 12px; }
+.turn.user { border-left-color: var(--accent); }
+.turn.ex { opacity: .6; border-left-style: dashed; }
+.turn-head { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; justify-content: space-between; margin-bottom: 2px; }
+.role { font-size: 12px; font-weight: 500; color: var(--muted); }
+.turn.user .role { color: var(--accent); }
+.body { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 14px; line-height: 1.9; }
+.snip { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 9em; overflow: auto; font-size: 13px; color: var(--muted); }
+.ctl { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.pills { display: flex; flex-wrap: wrap; gap: 6px; }
+.pill { border: 1px solid var(--line); border-radius: 999px; padding: 2px 10px; font-size: 12px; background: var(--surface); }
+.pill.warn { border-color: var(--warn); color: var(--warn); }
+.pill.ok { border-color: var(--accent); color: var(--accent); }
+.field-grid { display: grid; gap: 12px; }
+label.field { display: block; font-size: 13px; font-weight: 500; margin-bottom: 4px; }
+input[type="text"], input[type="date"], input[type="url"], textarea, select {
+  font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 6px 10px; width: 100%;
+}
+textarea { resize: vertical; min-height: 56px; }
+.tag { font-size: 12px; color: var(--muted); font-weight: 400; }
+.mk {
+  font: inherit; border: 0; border-radius: 3px; padding: 1px 4px; cursor: pointer; background: var(--mark); color: var(--mark-ink);
+  -webkit-box-decoration-break: clone; box-decoration-break: clone;
+}
+.mk.done { background: var(--accent-soft); color: var(--ink); }
+.mk.auto { background: var(--redact-bg); color: var(--redact-fg); border: 1px solid var(--redact-bd); font-size: .88em; }
+.mk.sel { outline: 2px solid var(--accent); outline-offset: 1px; }
+.clist { display: grid; gap: 4px; margin-top: 10px; max-height: 220px; overflow: auto; }
+.crow { display: flex; justify-content: space-between; gap: 8px; text-align: left; font: inherit; width: 100%; padding: 6px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); color: var(--ink); cursor: pointer; }
+.crow[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); }
+.crow .st { color: var(--muted); font-size: 12px; white-space: nowrap; }
+.crow .st.pend { color: var(--warn); }
+.soft { border-bottom: 2px dotted var(--accent); position: relative; cursor: help; }
+.soft::after {
+  content: attr(data-tip); position: absolute; left: 0; bottom: calc(100% + 6px); width: max-content; max-width: 220px;
+  white-space: normal; z-index: 5; background: var(--ink); color: var(--bg); font-size: 12px; line-height: 1.4;
+  padding: 4px 8px; border-radius: 4px; opacity: 0; pointer-events: none; transition: opacity .12s;
+}
+.soft:hover::after, .soft:focus::after { opacity: 1; }
+.redact { background: var(--redact-bg); color: var(--redact-fg); border: 1px solid var(--redact-bd); border-radius: 3px; padding: 0 6px; font-size: .85em; }
+.pending-chip { border: 1px dashed var(--warn); color: var(--warn); border-radius: 3px; padding: 0 6px; font-size: .85em; }
+.level { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 12px; font-weight: 500; border: 1px solid var(--accent); color: var(--accent); background: var(--accent-soft); }
+.level.mid { border-color: var(--muted); color: var(--muted); background: var(--surface-2); }
+.level.low { border-color: var(--warn); color: var(--warn); background: var(--warn-soft); }
+.warnbox { margin-top: 10px; padding: 8px 12px; border-radius: 6px; background: var(--warn-soft); color: var(--warn); font-size: 13px; }
+.lockbar { background: var(--accent-soft); border-radius: 6px; padding: 8px 12px; font-size: 13px; }
+dl.kv { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 4px 12px; margin: 0; }
+dl.kv dt { color: var(--muted); font-size: 13px; }
+dl.kv dd { margin: 0; overflow-wrap: anywhere; }
+.mono { font-family: var(--font-mono); font-size: 12px; overflow-wrap: anywhere; color: var(--muted); }
+.legend { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 13px; color: var(--muted); margin-top: 10px; }
+details.ai > summary { cursor: pointer; color: var(--muted); font-size: 13px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+@media (max-width: 560px) { dl.kv { grid-template-columns: minmax(0, 1fr); } h1 { font-size: 24px; } }
+@media (prefers-reduced-motion: reduce) { .soft::after { transition: none; } }
+</style>
+
+<div class="wrap">
+  <div class="topbar">
+    <span class="brand">AI 활용 기록장</span>
+    <div class="tabs" role="group" aria-label="화면 선택">
+      <button class="tab" id="tab-student" type="button" aria-pressed="true">학생 화면</button>
+      <button class="tab" id="tab-prof" type="button" aria-pressed="false">교수 화면</button>
+    </div>
+  </div>
+  <p class="banner">프로토타입입니다. 파일은 이 브라우저 안에서만 읽고 어디로도 보내지 않습니다. 이름, 날짜, 링크는 예시 값입니다.</p>
+  <div class="sr" id="live" aria-live="polite"></div>
+
+  <section id="view-student" aria-label="학생 화면">
+    <div class="stepper" id="stepper" role="group" aria-label="진행 단계"></div>
+    <div id="step-body"></div>
+  </section>
+  <section id="view-prof" hidden aria-label="교수 화면"><div id="prof-body"></div></section>
+</div>
+
+<script>
+(function () {
+  var $ = function (s) { return document.querySelector(s); };
+  var esc = function (s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  };
+  var REDUCED = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var MAX_BYTES = 5 * 1024 * 1024;
+
+  var SAMPLE = [
+    '---', 'title: 플라톤 이데아론 비판 정리', 'service: Claude', 'create_time: 2026-12-03', '---', '',
+    '## User', '아리스토텔레스가 플라톤의 이데아론을 어떻게 비판했는지 정리해줘.', '',
+    '## Assistant', '아리스토텔레스는 이데아가 개별 사물과 분리되어 있다는 점을 비판했습니다.', '형상은 개별 사물 안에 있다고 보았습니다.', '',
+    '## User', '방금 답변은 존나 길고 어렵다. 쉬운 말로 다시 설명해봐 ㅅㅂ.', '참고로 나는 철학과 20231234 학생이야. 논쟁의 시발점부터 알려줘.', '',
+    '## Assistant', '쉽게 말하면, 플라톤은 진짜 세계가 따로 있다고 보았고 아리스토텔레스는 진짜 세계가 우리 눈앞의 사물 안에 있다고 보았습니다.', '',
+    '## User', '교재 3장 내용이랑 맞는지 확인할게. 연락처는 010-0000-0000, 메일은 student@example.com 이야.', '',
+    '## Assistant', '교재와 대조해 보시는 것이 좋습니다. 용어가 교재마다 다를 수 있습니다.'
+  ].join('\n');
+
+  var BANNED = ['존나', 'ㅅㅂ', '시발', '씨발', 'ㅈㄴ'];
+  var DICT = [
+    { cat: '욕설', re: /존[\s\d]{0,2}나(?:게)?|ㅈㄴ/g, sug: ['너무', '정말', '매우'], allow: ['keep', 'mask', 'soften'] },
+    { cat: '욕설', re: /ㅅㅂ|[시씨][\s\d]{0,2}발(?![점역])/g, sug: ['아 진짜', '제발', '좀'], allow: ['keep', 'mask', 'soften'] },
+    { cat: '개인정보(전화)', re: /01[016789][-\s]?\d{3,4}[-\s]?\d{4}/g, sug: [], allow: ['mask'], auto: true },
+    { cat: '개인정보(이메일)', re: /[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g, sug: [], allow: ['mask'], auto: true },
+    { cat: '개인정보(주민번호 형식)', re: /\d{6}-?[1-4]\d{6}/g, sug: [], allow: ['mask'], auto: true },
+    { cat: '개인정보(학번 추정)', re: /\b\d{8,10}\b/g, sug: [], allow: ['keep', 'mask'] }
+  ];
+  var MODE_LABEL = { keep: '그대로', mask: '가림', soften: '순화' };
+
+  /* ---------- 파서 v0 ---------- */
+  var ROLE_WORDS = 'User|You|Human|Me|사용자|나|Assistant|ChatGPT|Claude|Gemini|AI|Model|Bot|GPT';
+  var HEAD_RE = new RegExp('^\\s{0,3}(?:#{1,6}\\s*)?(?:\\*\\*)?\\s*(' + ROLE_WORDS + ')\\s*(?:\\*\\*)?\\s*[:：]?\\s*(?:\\*\\*)?\\s*$', 'i');
+  var INLINE_RE = /^\s*(?:\*\*)?(User|You|Human|Assistant|ChatGPT|Claude|Gemini)(?:\*\*)?\s*[:：]\s*(?:\*\*)?\s*(\S.*)$/i;
+  var USER_NAMES = ['user', 'you', 'human', 'me', '사용자', '나'];
+  function cls(n) { return USER_NAMES.indexOf(n.toLowerCase()) >= 0 ? 'user' : 'ai'; }
+  function matchRole(line) {
+    var m = line.match(HEAD_RE);
+    if (m && /[#*:：]/.test(line)) return { label: m[1], role: cls(m[1]), rest: '' };
+    m = line.match(INLINE_RE);
+    if (m) return { label: m[1], role: cls(m[1]), rest: m[2] };
+    return null;
+  }
+  function parseSession(raw) {
+    var text = raw.replace(/\r\n?/g, '\n'), meta = {};
+    var fm = text.match(/^---\n([\s\S]*?)\n---\n?/);
+    if (fm) {
+      fm[1].split('\n').forEach(function (l) {
+        var m = l.match(/^([\w가-힣_]+)\s*:\s*(.*)$/);
+        if (m) meta[m[1].toLowerCase()] = m[2].trim();
+      });
+      text = text.slice(fm[0].length);
+    }
+    var lines = text.split('\n'), msgs = [], cur = null, fence = false, found = 0;
+    lines.forEach(function (line) {
+      if (/^\s*(```|~~~)/.test(line)) fence = !fence;
+      var r = fence ? null : matchRole(line);
+      if (r) {
+        found++;
+        cur = { role: r.role, label: r.label, lines: [] };
+        if (r.rest) cur.lines.push(r.rest);
+        msgs.push(cur);
+        return;
+      }
+      if (!cur) {
+        if (line.trim() === '') return;
+        cur = { role: 'user', label: '(구분 없음)', lines: [] };
+        msgs.push(cur);
+      }
+      cur.lines.push(line);
+    });
+    msgs.forEach(function (m) { m.text = m.lines.join('\n').trim(); m.excluded = false; delete m.lines; });
+    return { msgs: msgs.filter(function (m) { return m.text !== ''; }), meta: meta, found: found };
+  }
+
+  /* ---------- 상태 ---------- */
+  function fresh() {
+    return {
+      step: 1, maxStep: 1, svcTab: 'claude', parsed: false, source: '', fileName: '', fileSize: 0, fileHash: '',
+      msgs: [], found: 0, meta: { service: 'Claude', model: '', date: '', fromFile: {} }, shareUrl: '',
+      cands: [], dec: {}, sel: null, purpose: '개념 설명',
+      q1: '플라톤의 이데아론을 비판한 논거가 헷갈려서 쉬운 설명을 요청했다.',
+      q2: '수업 교재 3장의 비판 부분과 대조했다. 교재에 없는 설명은 보고서에서 뺐다.',
+      q3: '참고만 했고 문장은 직접 썼다.', submitted: false, version: 1, err: ''
+    };
+  }
+  var S = fresh();
+  function announce(t) { var l = $('#live'); if (l) l.textContent = t; }
+
+  /* ---------- 탐지와 결정 ---------- */
+  function detect() {
+    var out = [];
+    S.msgs.forEach(function (m, i) {
+      if (m.role !== 'user' || m.excluded) return;
+      var found = [];
+      DICT.forEach(function (d) {
+        d.re.lastIndex = 0;
+        var x;
+        while ((x = d.re.exec(m.text))) {
+          found.push({ start: x.index, end: x.index + x[0].length, text: x[0], d: d });
+          if (x[0].length === 0) d.re.lastIndex++;
+        }
+      });
+      found.sort(function (a, b) { return a.start - b.start || b.end - a.end; });
+      var last = -1;
+      found.forEach(function (f) {
+        if (f.start >= last) {
+          out.push({ msg: i, start: f.start, end: f.end, text: f.text, cat: f.d.cat, sug: f.d.sug, allow: f.d.allow, auto: !!f.d.auto, key: i + ':' + f.start + ':' + f.text });
+          last = f.end;
+        }
+      });
+    });
+    S.cands = out;
+    if (S.sel === null || !S.cands[S.sel]) S.sel = firstPending();
+  }
+  function hasBanned(v) { return BANNED.some(function (b) { return v.indexOf(b) >= 0; }); }
+  function decOf(c) {
+    if (c.auto) return { mode: 'mask', ok: true };
+    var d = S.dec[c.key] || {};
+    var ok = !!d.mode && (d.mode !== 'soften' || (!!d.rep && !hasBanned(d.rep)));
+    return { mode: d.mode, rep: d.rep, custom: d.custom, ok: ok };
+  }
+  function firstPending() {
+    for (var i = 0; i < S.cands.length; i++) if (!decOf(S.cands[i]).ok) return i;
+    return S.cands.length ? 0 : null;
+  }
+  function counts() {
+    var n = { pending: 0, soften: 0, mask: 0, keep: 0, custom: 0, auto: 0 };
+    S.cands.forEach(function (c) {
+      var d = decOf(c);
+      if (!d.ok) { n.pending++; return; }
+      n[d.mode]++;
+      if (c.auto) n.auto++;
+      if (d.mode === 'soften' && d.custom) n.custom++;
+    });
+    return n;
+  }
+  function candLabel(c) {
+    var d = decOf(c);
+    if (!d.ok) return c.text;
+    if (d.mode === 'keep') return c.text;
+    if (d.mode === 'mask') return '가림: ' + c.cat.replace(/\(.*\)/, '');
+    return d.rep;
+  }
+  function candHTML(c) {
+    var d = decOf(c);
+    if (!d.ok) return '<span class="pending-chip">확인 전</span>';
+    if (d.mode === 'keep') return esc(c.text);
+    if (d.mode === 'mask') return '<span class="redact">가림: ' + esc(c.cat) + '</span>';
+    var tip = '학생이 순화함' + (d.custom ? ' (학생 지정)' : '') + ' · 원문 해시 보관';
+    return '<span class="soft" tabindex="0" data-tip="' + esc(tip) + '">' + esc(d.rep) + '</span>';
+  }
+  function msgFinalHTML(i) {
+    var m = S.msgs[i];
+    if (m.role !== 'user') return esc(m.text);
+    var out = '', pos = 0;
+    S.cands.forEach(function (c) {
+      if (c.msg !== i) return;
+      out += esc(m.text.slice(pos, c.start)) + candHTML(c);
+      pos = c.end;
+    });
+    return out + esc(m.text.slice(pos));
+  }
+  function msgEditHTML(i) {
+    var m = S.msgs[i], out = '', pos = 0;
+    S.cands.forEach(function (c, ci) {
+      if (c.msg !== i) return;
+      var d = decOf(c);
+      var k = 'mk' + (c.auto ? ' auto' : (d.ok ? ' done' : '')) + (S.sel === ci ? ' sel' : '');
+      out += esc(m.text.slice(pos, c.start)) +
+        '<button type="button" class="' + k + '" id="mk-' + ci + '" data-act="pick" data-i="' + ci + '">' + esc(candLabel(c)) + '</button>';
+      pos = c.end;
+    });
+    return out + esc(m.text.slice(pos));
+  }
+  function msgCounts() {
+    var u = 0, a = 0, x = 0;
+    S.msgs.forEach(function (m) { if (m.excluded) x++; else if (m.role === 'user') u++; else a++; });
+    return { u: u, a: a, x: x };
+  }
+  function provenance() {
+    if (!S.parsed) return null;
+    if (S.found === 0) return { cls: 'low', name: '역할 구분 직접 지정', why: '파일에서 역할 구분을 찾지 못해 학생이 나눈 기록입니다. 교수가 원본과 대조하기 어렵습니다.' };
+    if (S.shareUrl && /^https:\/\/\S+$/.test(S.shareUrl)) return { cls: '', name: '원본 링크 첨부', why: '공유 링크가 첨부되어 교수가 원본과 직접 대조할 수 있습니다. 링크가 삭제되면 대조할 수 없습니다.' };
+    return { cls: 'mid', name: '내보내기 파일만', why: '파일만 있어 원본과 대조할 방법이 없습니다. 파일은 수정될 수 있습니다.' };
+  }
+  function shortHash(h) { return h ? 'sha256:' + h.slice(0, 8) + '…' + h.slice(-4) : '계산 불가'; }
+
+  /* ---------- 파일 처리 ---------- */
+  function toHex(buf) { return Array.prototype.map.call(new Uint8Array(buf), function (b) { return ('0' + b.toString(16)).slice(-2); }).join(''); }
+  function hashBytes(bytes) {
+    try { return crypto.subtle.digest('SHA-256', bytes).then(toHex).catch(function () { return ''; }); }
+    catch (e) { return Promise.resolve(''); }
+  }
+  function fail(msg) { S.err = msg; S.step = 1; announce(msg); renderAll(); }
+  function load(text, name, size, source, bytes) {
+    var p = parseSession(text);
+    S = fresh();
+    S.msgs = p.msgs; S.found = p.found; S.source = source; S.fileName = name; S.fileSize = size; S.parsed = true;
+    var mf = p.meta;
+    if (mf.service) { S.meta.service = mf.service; S.meta.fromFile.service = true; }
+    if (mf.model) { S.meta.model = mf.model; S.meta.fromFile.model = true; }
+    var dt = (mf.create_time || mf.date || '').match(/^\d{4}-\d{2}-\d{2}/);
+    if (dt) { S.meta.date = dt[0]; S.meta.fromFile.date = true; }
+    detect();
+    S.step = 2; S.maxStep = 2; S.focusTitle = true;
+    var mc = msgCounts();
+    announce('파일을 읽었어요. 사용자 메시지 ' + mc.u + '개, AI 응답 ' + mc.a + '개.');
+    return hashBytes(bytes).then(function (h) { S.fileHash = h; renderAll(); });
+  }
+  function handleFile(file) {
+    if (!file) return;
+    if (!/\.(md|markdown|txt)$/i.test(file.name)) return fail('이 형식은 아직 읽지 못해요. .md, .markdown, .txt로 저장한 파일을 올려 주세요.');
+    if (file.size === 0) return fail('파일이 비어 있어요. 대화가 저장된 파일을 다시 선택해 주세요.');
+    if (file.size > MAX_BYTES) return fail('파일이 5MB를 넘어요. 대화를 나누어 저장한 뒤 따로 올려 주세요.');
+    var reader = new FileReader();
+    reader.onload = function () {
+      var buf = reader.result, text = new TextDecoder('utf-8').decode(buf);
+      var bad = (text.match(/\uFFFD/g) || []).length;
+      if (bad > text.length * 0.02) return fail('글자로 읽히지 않는 파일이에요. 텍스트(.md, .txt)로 저장한 파일인지 확인해 주세요.');
+      load(text, file.name, file.size, 'file', buf);
+    };
+    reader.onerror = function () { fail('파일을 읽지 못했어요. 다시 선택해 주세요.'); };
+    reader.readAsArrayBuffer(file);
+  }
+  function loadSample() {
+    var bytes = new TextEncoder().encode(SAMPLE);
+    load(SAMPLE, 'session-example.md', bytes.length, 'sample', bytes);
+  }
+
+  /* ---------- 화면 ---------- */
+  var STEPS = ['올리기', '확인', '가림·순화', '제출'];
+  function renderStepper() {
+    $('#stepper').innerHTML = STEPS.map(function (n, i) {
+      var k = i + 1;
+      return '<button type="button" class="stepbtn" data-act="goto" data-step="' + k + '"' +
+        (S.step === k ? ' aria-current="step"' : '') + ((k > S.maxStep || (S.submitted && k === 1)) ? ' disabled' : '') + '>' + k + '. ' + n + '</button>';
+    }).join('');
+  }
+  var GUIDE = {
+    claude: { name: 'Claude', note: '대화 하나만 마크다운으로 받는 기본 기능은 확인하지 못했어요. 확장 프로그램 등으로 세션 전체를 저장해 주세요.' },
+    chatgpt: { name: 'ChatGPT', note: '공유 링크와 PDF 변환은 있지만 마크다운 내보내기는 기본 기능이 아니라는 자료가 많아요. 확장 프로그램 등으로 저장해 주세요.' },
+    gemini: { name: 'Gemini', note: '응답 하나 단위 내보내기와 전체 공유 링크가 있어요. 학교 계정은 공유가 막혀 있을 수 있어요.' }
+  };
+  function step1() {
+    var g = GUIDE[S.svcTab];
+    var h = '<div class="hero"><h1>AI와 나눈 대화를 올리면<br>제출용 보고서로 정리해요</h1>' +
+      '<p class="sub">대화 한 세션을 파일로 저장해 올리세요. 가릴 부분은 직접 고르고, 파일은 이 브라우저 밖으로 나가지 않아요.</p>';
+    h += '<label class="drop" id="drop" for="file-input" tabindex="0" role="button" aria-label="대화 파일 선택">' +
+      '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>' +
+      '<span class="big">파일을 여기에 놓거나 클릭해서 선택하세요</span>' +
+      '<span class="small">대화 한 세션 전체 · .md .markdown .txt · 5MB까지</span></label>' +
+      '<input class="sr" type="file" id="file-input" accept=".md,.markdown,.txt,text/markdown,text/plain" tabindex="-1">';
+    if (S.err) h += '<p class="warnbox" role="alert" style="text-align:left">' + esc(S.err) + ' <button type="button" class="linkbtn" data-act="sample">예시 파일로 먼저 해 보기</button></p>';
+    h += '<div class="alt"><span>파일이 아직 없나요?</span><button type="button" class="linkbtn" data-act="sample">예시 파일로 해 보기</button></div>';
+    h += '<ul class="trust"><li><b>이 브라우저 안에서만 읽어요</b>파일은 서버로 보내지 않아요.</li>' +
+      '<li><b>가린 내용은 전달되지 않아요</b>교수에게는 가림·순화된 본문만 보여요.</li>' +
+      '<li><b>바꾼 곳은 숨기지 않아요</b>순화·가림·제외한 개수가 교수 화면에 표시돼요.</li></ul></div>';
+    h += '<div class="how"><h2>파일은 어떻게 받나요?</h2><div class="svc" role="group" aria-label="서비스 선택">' +
+      Object.keys(GUIDE).map(function (k) {
+        return '<button type="button" class="chip" data-act="svc" data-v="' + k + '" aria-pressed="' + (S.svcTab === k ? 'true' : 'false') + '">' + GUIDE[k].name + '</button>';
+      }).join('') + '</div>';
+    h += '<p class="hint" style="margin:0 0 12px">' + esc(g.note) + '</p>';
+    h += '<ol class="steps"><li><div><b>과제에 쓴 대화를 끝까지 연 상태로 둡니다.</b><p class="hint">세션 하나 전체가 필요해요. 일부만 저장하면 교수가 맥락을 알 수 없어요.</p></div></li>' +
+      '<li><div><b>세션 전체를 .md 파일로 저장합니다.</b><p class="hint">확장 프로그램은 서드파티예요. 권한과 개인정보 처리 방침을 확인하고, 서버에서 변환하는 것은 피하세요.</p></div></li>' +
+      '<li><div><b>저장한 파일을 위에 올립니다.</b><p class="hint">원본을 대조할 수 있는 공유 링크가 있다면 2단계에서 함께 붙일 수 있어요.</p></div></li></ol>';
+    h += '<div class="faq"><details><summary>올렸는데 역할이 이상하게 나뉘어요</summary><p>"## User", "## Assistant", "**You:**"처럼 역할이 적힌 제목을 기준으로 나눠요. 틀리면 2단계에서 한 메시지씩 역할을 바꿀 수 있어요.</p></details>' +
+      '<details><summary>PDF는 올릴 수 없나요?</summary><p>PDF는 역할 구분이 사라져서 정확하게 읽기 어려워요. 지금은 .md, .markdown, .txt만 지원해요.</p></details>' +
+      '<details><summary>일부 대화만 빼고 올려도 되나요?</summary><p>2단계에서 메시지를 제외할 수 있지만, 제외한 개수가 교수 화면에 그대로 표시돼요.</p></details></div></div>';
+    return h;
+  }
+  function lockNotice() {
+    return S.submitted ? '<p class="lockbar" style="margin-top:16px">제출한 기록은 수정할 수 없어요. 고치려면 <button type="button" class="linkbtn" data-act="new-version">새 버전으로 수정</button>을 누르세요. 이전 제출본은 그대로 남아요.</p>' : '';
+  }
+  function step2() {
+    var mc = msgCounts(), pv = provenance();
+    var h = lockNotice() + '<div class="stack" style="margin-top:16px"><div class="card filecard">' +
+      '<div style="min-width:0"><div class="fname" title="' + esc(S.fileName) + '">' + esc(S.fileName) + '</div>' +
+      '<div class="meta"><span>' + S.fileSize + ' 바이트</span><span class="mono">' + esc(shortHash(S.fileHash)) + '</span></div></div>' +
+      '<div class="pills"><span class="pill ok">읽기 완료</span><span class="pill">사용자 ' + mc.u + '</span><span class="pill">AI ' + mc.a + '</span>' +
+      '<span class="pill' + (mc.x ? ' warn' : '') + '">제외 ' + mc.x + '</span></div>' +
+      '<button type="button" class="btn ghost small" data-act="replace">다른 파일로 바꾸기</button></div>';
+    if (S.found === 0) h += '<p class="warnbox">역할 구분 표시를 찾지 못해 한 덩어리로 읽었어요. 아래에서 역할을 직접 지정해야 하고, 출처 수준이 낮게 표시돼요.</p>';
+    else if (Math.abs(mc.u - mc.a) > 1) h += '<p class="warnbox">사용자 메시지와 AI 응답 수가 많이 달라요. 역할 경계가 맞는지 확인해 주세요.</p>';
+    h += '</div>';
+    h += '<div class="layout"><div class="card"><h2 id="step-title" tabindex="-1">대화가 제대로 나뉘었는지 확인하세요</h2>' +
+      '<p class="hint" style="margin:0">역할이 틀렸으면 바꾸세요. 메시지를 제외하면 교수 화면에 제외한 개수가 표시돼요.</p>';
+    h += S.msgs.map(function (m, i) {
+      return '<div class="turn ' + m.role + (m.excluded ? ' ex' : '') + '"><div class="turn-head"><span class="role">' +
+        (m.role === 'user' ? '나' : 'AI') + ' <span class="tag">#' + (i + 1) + ' · 표시 "' + esc(m.label) + '"</span></span>' +
+        '<span class="ctl"><button type="button" class="btn ghost small" data-act="role" data-i="' + i + '">' + (m.role === 'user' ? 'AI로 바꾸기' : '나로 바꾸기') + '</button>' +
+        '<label for="ex-' + i + '" style="font-size:13px"><input type="checkbox" id="ex-' + i + '" data-act="exclude" data-i="' + i + '"' + (m.excluded ? ' checked' : '') + '> 제외</label></span></div>' +
+        '<div class="snip">' + esc(m.text.length > 400 ? m.text.slice(0, 400) + ' …' : m.text) + '</div></div>';
+    }).join('') + '</div>';
+
+    h += '<div class="side card"><h2>세션 정보</h2><div class="field-grid">';
+    h += '<div><label class="field" for="f-service">서비스' + (S.meta.fromFile.service ? ' <span class="tag">파일에서 읽음</span>' : '') + '</label><select id="f-service">' +
+      ['Claude', 'ChatGPT', 'Gemini', '기타'].map(function (s) { return '<option' + (S.meta.service === s ? ' selected' : '') + '>' + s + '</option>'; }).join('') + '</select></div>';
+    h += '<div><label class="field" for="f-model">모델' + (S.meta.fromFile.model ? ' <span class="tag">파일에서 읽음</span>' : '') + '</label>' +
+      '<input type="text" id="f-model" value="' + esc(S.meta.model) + '" placeholder="모르면 비워 두세요"></div>';
+    h += '<div><label class="field" for="f-date">사용일' + (S.meta.fromFile.date ? ' <span class="tag">파일에서 읽음</span>' : '') + '</label>' +
+      '<input type="date" id="f-date" value="' + esc(S.meta.date) + '"></div>';
+    h += '<div><label class="field" for="f-link">공유 링크 <span class="tag">선택</span></label>' +
+      '<input type="url" id="f-link" value="' + esc(S.shareUrl) + '" placeholder="https://…"><p class="hint">서버가 링크를 대신 열지 않아요. 교수가 직접 열어 파일과 대조해요.</p></div></div>';
+    h += '<div style="margin-top:14px" id="prov-box"></div>';
+    h += '<p class="hint">파일에서 읽지 못한 값은 교수 화면에 "학생 입력"으로 표시돼요.</p>';
+    h += '<div class="row nav"><span></span><button type="button" class="btn" data-act="goto" data-step="3">다음: 가림·순화</button></div></div></div>';
+    return h;
+  }
+  function editorHTML() {
+    if (S.sel === null || !S.cands[S.sel]) return '<p class="hint">탐지된 후보가 없어요. 놓친 부분이 있다면 2단계에서 확인하세요.</p>';
+    var c = S.cands[S.sel], d = decOf(c);
+    var h = '<h3>“' + esc(c.text) + '” <span class="tag">' + esc(c.cat) + '</span></h3>';
+    if (c.auto) return h + '<p class="hint">자동으로 가려지고 해제할 수 없어요.</p>';
+    h += '<div class="ctl" role="group" aria-label="처리 방식">' + c.allow.map(function (m) {
+      return '<button type="button" class="chip" data-act="mode-set" data-m="' + m + '" aria-pressed="' + (d.mode === m ? 'true' : 'false') + '">' + MODE_LABEL[m] + '</button>';
+    }).join('') + '</div>';
+    if (d.mode === 'soften') {
+      h += '<div class="ctl" style="margin-top:10px" role="group" aria-label="순화어">' + c.sug.map(function (w) {
+        return '<button type="button" class="chip" data-act="rep-set" data-v="' + esc(w) + '" aria-pressed="' + (!d.custom && d.rep === w ? 'true' : 'false') + '">' + esc(w) + '</button>';
+      }).join('') + '<button type="button" class="chip" data-act="rep-set" data-v="__custom" aria-pressed="' + (d.custom ? 'true' : 'false') + '">직접 입력</button></div>';
+      if (d.custom) h += '<div style="margin-top:8px"><label class="field" for="cu">순화어 (8자까지)</label><input type="text" id="cu" maxlength="8" value="' + esc(d.rep || '') + '"></div>';
+      h += '<p class="hint">직접 입력하면 교수 화면에 "학생 지정"으로 표시돼요. 비속어는 쓸 수 없어요.</p>';
+      if (d.rep && hasBanned(d.rep)) h += '<p class="warnbox" role="alert">비속어는 순화어로 쓸 수 없어요. 다른 말로 바꿔 주세요.</p>';
+    }
+    if (d.mode === 'keep') h += '<p class="hint">원문 그대로 교수 화면에 보여요.</p>';
+    if (d.mode === 'mask') h += '<p class="hint">교수 화면에는 "가림: ' + esc(c.cat) + '"만 보이고, 가린 글자는 전달되지 않아요.</p>';
+    if (!d.mode) h += '<p class="hint">처리 방식을 고르면 확인한 것으로 처리돼요.</p>';
+    return h;
+  }
+  function step3() {
+    var n = counts();
+    var h = lockNotice() + '<div class="layout"><div class="card"><h2 id="step-title" tabindex="-1">가리거나 순화할 부분을 확인하세요</h2>' +
+      '<p class="hint" style="margin:0">내가 쓴 메시지에서만 찾아요. AI 응답은 검사하지도 바꾸지도 않아요. 노란 표시를 누르면 오른쪽에서 처리 방식을 고를 수 있어요.</p>';
+    h += S.msgs.map(function (m, i) {
+      if (m.excluded) return '<div class="turn ex"><span class="tag">#' + (i + 1) + ' · 제외한 메시지</span></div>';
+      if (m.role !== 'user') {
+        return '<details class="turn ai ai-fold"><summary>AI 응답 #' + (i + 1) + ' 펼치기</summary><div class="snip" style="margin-top:6px">' + esc(m.text) + '</div></details>';
+      }
+      return '<div class="turn user"><div class="turn-head"><span class="role">나 <span class="tag">#' + (i + 1) + '</span></span></div><div class="body">' + msgEditHTML(i) + '</div></div>';
+    }).join('');
+    h += '</div>';
+    h += '<div class="side stack"><div class="card"><h2>처리 현황</h2><div class="pills" id="counts"></div>' +
+      '<div class="ctl" style="margin-top:10px"><button type="button" class="btn ghost small" data-act="batch-soften">욕설: 추천 순화어로 모두 적용</button>' +
+      '<button type="button" class="btn ghost small" data-act="batch-mask">학번 추정: 모두 가림</button></div>' +
+      '<div class="clist" id="clist"></div></div>' +
+      '<div class="card" id="editor" aria-live="polite"></div>' +
+      '<div class="row"><button type="button" class="btn ghost" data-act="goto" data-step="2">이전</button>' +
+      '<button type="button" class="btn" id="to4" data-act="goto" data-step="4">다음: 제출</button></div></div></div>';
+    return h;
+  }
+  function clistHTML() {
+    if (!S.cands.length) return '<p class="hint">탐지된 후보가 없어요.</p>';
+    return S.cands.map(function (c, i) {
+      var d = decOf(c), st = !d.ok ? '확인 전' : (c.auto ? '자동 가림' : MODE_LABEL[d.mode] + (d.mode === 'soften' ? ': ' + d.rep : ''));
+      return '<button type="button" class="crow" data-act="pick" data-i="' + i + '" aria-pressed="' + (S.sel === i ? 'true' : 'false') + '">' +
+        '<span>#' + (c.msg + 1) + ' · ' + esc(c.text) + ' <span class="tag">' + esc(c.cat) + '</span></span><span class="st' + (d.ok ? '' : ' pend') + '">' + esc(st) + '</span></button>';
+    }).join('');
+  }
+  function step4() {
+    var n = counts(), mc = msgCounts(), pv = provenance();
+    var h = lockNotice() + '<div class="layout"><div class="card"><h2 id="step-title" tabindex="-1">이 세션을 어떻게 썼는지 적고 제출하세요</h2>';
+    h += '<div style="margin-bottom:12px"><label class="field" for="q-purpose">용도</label><select id="q-purpose" style="max-width:240px">' +
+      ['자료조사', '구조 잡기', '개념 설명', '문장 수정', '코드', '기타'].map(function (p) { return '<option' + (S.purpose === p ? ' selected' : '') + '>' + p + '</option>'; }).join('') + '</select></div>';
+    h += '<div class="field-grid"><div><label class="field" for="q1">왜 이 대화를 했나요?</label><textarea id="q1">' + esc(S.q1) + '</textarea></div>' +
+      '<div><label class="field" for="q2">AI 답을 어떻게 확인했나요?</label><textarea id="q2">' + esc(S.q2) + '</textarea></div>' +
+      '<div><label class="field" for="q3">최종 글에 어떻게 반영했나요?</label><textarea id="q3">' + esc(S.q3) + '</textarea></div></div>';
+    h += '<div class="row nav"><button type="button" class="btn ghost" data-act="goto" data-step="3">이전</button>' +
+      '<span class="ctl"><button type="button" class="btn ghost" data-act="reset">처음부터</button><button type="button" class="btn" id="btn-submit" data-act="submit">제출하고 잠그기</button></span></div>';
+    h += '<p class="hint" id="submit-note"></p>';
+    h += '<div id="done" hidden style="margin-top:12px"><div class="lockbar">제출됐어요. 이 기록은 잠겼고, 이후 수정은 새 버전으로 남아요.</div>' +
+      '<p class="hint" style="margin-top:10px">교수용 열람 링크 (예시)</p><div class="ctl"><span class="mono" id="share-link">https://…/r/예시-7f3a</span>' +
+      '<button type="button" class="btn ghost small" data-act="copy">복사</button><button type="button" class="btn small" data-act="to-prof">교수 화면 보기</button>' +
+      '<button type="button" class="btn ghost small" data-act="new-version">새 버전으로 수정</button></div></div></div>';
+    h += '<div class="side card"><h2>제출 내용 요약</h2><dl class="kv">' +
+      '<dt>파일</dt><dd>' + esc(S.fileName) + '</dd>' +
+      '<dt>메시지</dt><dd>사용자 ' + mc.u + ' · AI ' + mc.a + ' · 제외 ' + mc.x + '</dd>' +
+      '<dt>가림·순화</dt><dd id="sum-counts"></dd>' +
+      '<dt>출처 수준</dt><dd><span class="level ' + pv.cls + '">' + esc(pv.name) + '</span></dd></dl>' +
+      '<p class="hint">제출하면 교수에게는 가림·순화된 본문만 전달돼요.</p></div></div>';
+    return h;
+  }
+  function refreshDynamic() {
+    var n = counts();
+    var el = $('#counts');
+    if (el) {
+      var h = '<span class="pill' + (n.pending ? ' warn' : ' ok') + '">확인 필요 ' + n.pending + '건</span><span class="pill">순화 ' + n.soften + '건</span>' +
+        '<span class="pill">가림 ' + n.mask + '건' + (n.auto ? ' (자동 ' + n.auto + ')' : '') + '</span><span class="pill">그대로 ' + n.keep + '건</span>';
+      if (n.custom) h += '<span class="pill">학생 지정 ' + n.custom + '건</span>';
+      el.innerHTML = h;
+    }
+    var cl = $('#clist'); if (cl) cl.innerHTML = clistHTML();
+    var ed = $('#editor'); if (ed) ed.innerHTML = editorHTML();
+    var to4 = $('#to4'); if (to4) to4.disabled = n.pending > 0;
+    var pb = $('#prov-box'); if (pb) { var pv = provenance(); pb.innerHTML = '<div class="eyebrow tag">교수 화면에 표시될 출처 수준</div><span class="level ' + pv.cls + '">' + esc(pv.name) + '</span><p class="hint">' + esc(pv.why) + '</p>'; }
+    var sc = $('#sum-counts'); if (sc) sc.textContent = '순화 ' + n.soften + ' · 가림 ' + n.mask + ' · 그대로 ' + n.keep + (n.pending ? ' · 확인 전 ' + n.pending : '');
+    var btn = $('#btn-submit');
+    if (btn) {
+      var ready = n.pending === 0 && S.q1.trim() && S.q2.trim() && S.q3.trim();
+      btn.disabled = !ready || S.submitted;
+      var note = $('#submit-note');
+      if (note) note.textContent = n.pending ? '3단계에서 확인이 필요한 항목 ' + n.pending + '건이 남았어요.' : (!ready ? '세 가지 질문에 모두 답해야 제출할 수 있어요.' : '');
+      var dn = $('#done'); if (dn) dn.hidden = !S.submitted;
+    }
+  }
+
+  /* ---------- 교수 화면 ---------- */
+  function profView() {
+    if (!S.parsed) {
+      return '<div class="card" style="margin-top:20px"><p>학생이 아직 파일을 올리지 않았어요. 학생 화면에서 파일을 올리면 교수에게 보이는 화면이 여기에 나타나요.</p>' +
+        '<p style="margin-top:10px"><button class="btn" type="button" data-act="sample-prof">예시 파일로 바로 보기</button></p></div>';
+    }
+    var n = counts(), mc = msgCounts(), pv = provenance();
+    var stu = function (v, from) { return v ? esc(v) + (from ? '' : ' <span class="tag">(학생 입력)</span>') : '<span class="tag">미입력</span>'; };
+    var h = '<div class="stack" style="margin-top:20px"><div class="lockbar">' + (S.submitted ? '제출됨 · 잠금. 이 화면이 교수에게 열리는 모습이에요.' : '미리보기: 학생이 제출하면 이 화면이 교수에게 열려요.') + '</div>';
+    h += '<div class="card"><div class="tag">과제 정보</div><h2>교양 철학 · 아리스토텔레스의 플라톤 비판 보고서</h2>' +
+      '<div class="meta"><span>학생 A (예시)</span><span>버전 ' + S.version + (S.version > 1 ? ' (이전 제출본 ' + (S.version - 1) + '개 보관)' : '') + '</span><span>제출 ' + (S.submitted ? '2026-12-03 21:40 KST (예시)' : '제출 전') + '</span></div></div>';
+    h += '<div class="card"><h2>출처 수준</h2><span class="level ' + pv.cls + '">' + esc(pv.name) + '</span><p class="hint">' + esc(pv.why) + '</p>' +
+      (S.shareUrl && pv.name === '원본 링크 첨부' ? '<p style="margin-top:8px" class="mono">' + esc(S.shareUrl) + '</p>' : '') +
+      '<p class="hint">이 보고서는 학생이 직접 올린 기록이며 사실을 증명하는 문서가 아니에요.</p></div>';
+    h += '<div class="card"><h2>한눈에 보기</h2><dl class="kv">' +
+      '<dt>서비스</dt><dd>' + stu(S.meta.service, S.meta.fromFile.service) + '</dd>' +
+      '<dt>모델</dt><dd>' + stu(S.meta.model, S.meta.fromFile.model) + '</dd>' +
+      '<dt>사용일</dt><dd>' + stu(S.meta.date, S.meta.fromFile.date) + '</dd>' +
+      '<dt>용도</dt><dd>' + esc(S.purpose) + '</dd>' +
+      '<dt>메시지</dt><dd>사용자 ' + mc.u + '개 · AI ' + mc.a + '개 · <b>제외 ' + mc.x + '개</b></dd>' +
+      '<dt>가림·순화</dt><dd>순화 ' + n.soften + '건 · 가림 ' + n.mask + '건' + (n.custom ? ' · 학생 지정 ' + n.custom + '건' : '') + (n.keep ? ' · 그대로 ' + n.keep + '건' : '') + (n.pending ? ' · 확인 전 ' + n.pending + '건' : '') + '</dd></dl>' +
+      '<div class="legend"><span><span class="soft" style="cursor:default">점선 밑줄</span> 학생이 순화함</span><span><span class="redact">가림: 범주</span> 가려진 부분</span></div></div>';
+    h += '<div class="card"><h2>대화 전체</h2>' + S.msgs.map(function (m, i) {
+      if (m.excluded) return '<div class="turn ex"><span class="tag">#' + (i + 1) + ' · 학생이 제외한 메시지 (내용 비공개)</span></div>';
+      return '<div class="turn ' + m.role + '"><div class="turn-head"><span class="role">' + (m.role === 'user' ? '학생' : esc(S.meta.service)) + ' <span class="tag">#' + (i + 1) + '</span></span></div>' +
+        '<div class="body">' + msgFinalHTML(i) + '</div></div>';
+    }).join('') + '</div>';
+    h += '<div class="card"><h2>학생 기록</h2><dl class="kv"><dt>왜 했나</dt><dd>' + esc(S.q1) + '</dd><dt>확인 방법</dt><dd>' + esc(S.q2) + '</dd><dt>반영 방식</dt><dd>' + esc(S.q3) + '</dd></dl></div>';
+    h += '<div class="card"><h2>기록 무결성</h2><dl class="kv"><dt>업로드 파일</dt><dd>' + esc(S.fileName) + '</dd>' +
+      '<dt>원본 파일 해시</dt><dd class="mono">' + esc(shortHash(S.fileHash)) + ' <span class="tag">(이 브라우저에서 계산한 값)</span></dd>' +
+      '<dt>상태</dt><dd>' + (S.submitted ? '제출 후 잠금됨. 이후 수정은 새 버전으로 기록' : '제출 전') + '</dd></dl>' +
+      '<p class="hint" style="margin-top:10px">순화하거나 가린 부분은 위처럼 표시되고 원문 해시는 보관돼요. 필요하면 학생에게 원본 파일과 공유 링크 제시를 요청할 수 있어요.</p></div></div>';
+    return h;
+  }
+
+  /* ---------- 렌더와 이벤트 ---------- */
+  function renderAll() {
+    renderStepper();
+    var html = S.step === 1 ? step1() : S.step === 2 ? step2() : S.step === 3 ? step3() : step4();
+    var ae = document.activeElement && document.activeElement.id;
+    $('#step-body').innerHTML = html;
+    $('#prof-body').innerHTML = profView();
+    refreshDynamic();
+    applyLock();
+    wireDrop();
+    if (S.focusTitle) { S.focusTitle = false; var t = $('#step-title'); if (t) t.focus(); }
+    else if (ae) { var el = document.getElementById(ae); if (el && el.focus) el.focus(); }
+  }
+  var EDIT_ACTS = ['role', 'mode-set', 'rep-set', 'batch-soften', 'batch-mask', 'replace', 'submit'];
+  function applyLock() {
+    if (!S.submitted) return;
+    var scope = $('#step-body');
+    Array.prototype.forEach.call(scope.querySelectorAll('input, select, textarea'), function (el) { el.disabled = true; });
+    Array.prototype.forEach.call(scope.querySelectorAll('[data-act]'), function (el) {
+      if (EDIT_ACTS.indexOf(el.getAttribute('data-act')) >= 0) el.disabled = true;
+    });
+  }
+  function wireDrop() {
+    var drop = $('#drop'), inp = $('#file-input');
+    if (inp) inp.addEventListener('change', function () { handleFile(inp.files && inp.files[0]); });
+    if (drop) {
+      drop.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); inp.click(); } });
+      drop.addEventListener('dragover', function (e) { e.preventDefault(); drop.classList.add('over'); });
+      drop.addEventListener('dragleave', function () { drop.classList.remove('over'); });
+      drop.addEventListener('drop', function (e) {
+        e.preventDefault(); drop.classList.remove('over');
+        handleFile(e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]);
+      });
+    }
+  }
+  function setDec(c, patch) {
+    var cur = S.dec[c.key] || {};
+    S.dec[c.key] = Object.assign({}, cur, patch);
+  }
+  function pick(i) {
+    S.sel = i; renderAll();
+    var mk = document.getElementById('mk-' + i);
+    if (mk && mk.scrollIntoView) mk.scrollIntoView({ block: 'center', behavior: REDUCED ? 'auto' : 'smooth' });
+  }
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest('[data-act]');
+    if (!t) return;
+    var act = t.getAttribute('data-act'), i = +t.getAttribute('data-i');
+    if (S.submitted && EDIT_ACTS.indexOf(act) >= 0) { announce('제출한 기록은 수정할 수 없어요. 새 버전으로 수정하세요.'); return; }
+    if (act === 'new-version') {
+      S.version += 1; S.submitted = false; S.step = 2; S.focusTitle = true;
+      announce('버전 ' + S.version + '을 만들었어요. 수정한 뒤 다시 제출하세요.');
+      renderAll(); return;
+    }
+    if (act === 'goto') {
+      var k = +t.getAttribute('data-step');
+      if (S.submitted && k === 1) return;
+      if (k >= 2 && !S.parsed) { fail('먼저 파일을 올려 주세요.'); return; }
+      if (k === 4 && counts().pending > 0) return;
+      if (k > S.maxStep) S.maxStep = k;
+      S.step = k; S.err = ''; S.focusTitle = true; renderAll();
+    }
+    if (act === 'svc') { S.svcTab = t.getAttribute('data-v'); renderAll(); }
+    if (act === 'sample' || act === 'sample-prof') loadSample();
+    if (act === 'replace') { var keep = S.svcTab; S = fresh(); S.svcTab = keep; renderAll(); }
+    if (act === 'role') { S.msgs[i].role = S.msgs[i].role === 'user' ? 'ai' : 'user'; detect(); renderAll(); }
+    if (act === 'pick') pick(i);
+    if (act === 'mode-set' && S.sel !== null) {
+      var c = S.cands[S.sel], m = t.getAttribute('data-m');
+      setDec(c, { mode: m, rep: m === 'soften' ? ((S.dec[c.key] && S.dec[c.key].rep) || c.sug[0] || '') : '', custom: false });
+      renderAll();
+    }
+    if (act === 'rep-set' && S.sel !== null) {
+      var c2 = S.cands[S.sel], v = t.getAttribute('data-v');
+      if (v === '__custom') setDec(c2, { mode: 'soften', custom: true, rep: '' });
+      else setDec(c2, { mode: 'soften', custom: false, rep: v });
+      renderAll();
+    }
+    if (act === 'batch-soften') {
+      S.cands.forEach(function (c3) { if (c3.allow.indexOf('soften') >= 0 && c3.sug.length) setDec(c3, { mode: 'soften', rep: c3.sug[0], custom: false }); });
+      S.sel = firstPending(); renderAll();
+    }
+    if (act === 'batch-mask') {
+      S.cands.forEach(function (c4) { if (c4.cat.indexOf('학번') >= 0) setDec(c4, { mode: 'mask' }); });
+      S.sel = firstPending(); renderAll();
+    }
+    if (act === 'submit' && !t.disabled) { S.submitted = true; announce('제출했어요.'); renderAll(); }
+    if (act === 'reset') { S = fresh(); renderAll(); }
+    if (act === 'copy') {
+      var txt = $('#share-link') ? $('#share-link').textContent : '';
+      try { navigator.clipboard.writeText(txt).then(function () { announce('링크를 복사했어요.'); }, function () { announce('복사하지 못했어요. 링크를 직접 선택해 복사하세요.'); }); }
+      catch (err) { announce('복사하지 못했어요. 링크를 직접 선택해 복사하세요.'); }
+    }
+    if (act === 'to-prof') { location.hash = 'prof'; show('prof'); }
+  });
+  document.addEventListener('change', function (e) {
+    var t = e.target, act = t.getAttribute && t.getAttribute('data-act'), i = +(t.getAttribute && t.getAttribute('data-i'));
+    if (S.submitted) return;
+    if (act === 'exclude') { S.msgs[i].excluded = t.checked; detect(); renderAll(); return; }
+    if (t.id === 'f-service') { S.meta.service = t.value; $('#prof-body').innerHTML = profView(); }
+    if (t.id === 'q-purpose') { S.purpose = t.value; $('#prof-body').innerHTML = profView(); }
+  });
+  document.addEventListener('input', function (e) {
+    var t = e.target;
+    if (S.submitted) return;
+    if (t.id === 'cu' && S.sel !== null) {
+      setDec(S.cands[S.sel], { mode: 'soften', custom: true, rep: t.value.trim() });
+      var cl = $('#clist'); if (cl) cl.innerHTML = clistHTML();
+      var c = $('#counts'); refreshDynamicCounts();
+      $('#prof-body').innerHTML = profView();
+      var mk = document.getElementById('mk-' + S.sel); if (mk) mk.textContent = candLabel(S.cands[S.sel]);
+      return;
+    }
+    if (t.id === 'f-model') S.meta.model = t.value;
+    if (t.id === 'f-date') S.meta.date = t.value;
+    if (t.id === 'f-link') { S.shareUrl = t.value.trim(); var pb = $('#prov-box'); if (pb) { var pv = provenance(); pb.innerHTML = '<div class="eyebrow tag">교수 화면에 표시될 출처 수준</div><span class="level ' + pv.cls + '">' + esc(pv.name) + '</span><p class="hint">' + esc(pv.why) + '</p>'; } }
+    if (t.id === 'q1') S.q1 = t.value;
+    if (t.id === 'q2') S.q2 = t.value;
+    if (t.id === 'q3') S.q3 = t.value;
+    if (/^(f-|q)/.test(t.id || '')) { var btn = $('#btn-submit'); if (btn) { var n = counts(); btn.disabled = !(n.pending === 0 && S.q1.trim() && S.q2.trim() && S.q3.trim()) || S.submitted; } $('#prof-body').innerHTML = profView(); }
+  });
+  function refreshDynamicCounts() {
+    var n = counts(), el = $('#counts');
+    if (!el) return;
+    var h = '<span class="pill' + (n.pending ? ' warn' : ' ok') + '">확인 필요 ' + n.pending + '건</span><span class="pill">순화 ' + n.soften + '건</span>' +
+      '<span class="pill">가림 ' + n.mask + '건' + (n.auto ? ' (자동 ' + n.auto + ')' : '') + '</span><span class="pill">그대로 ' + n.keep + '건</span>';
+    if (n.custom) h += '<span class="pill">학생 지정 ' + n.custom + '건</span>';
+    el.innerHTML = h;
+    var to4 = $('#to4'); if (to4) to4.disabled = n.pending > 0;
+  }
+
+  function show(name) {
+    var stu = name !== 'prof';
+    $('#view-student').hidden = !stu;
+    $('#view-prof').hidden = stu;
+    $('#tab-student').setAttribute('aria-pressed', stu ? 'true' : 'false');
+    $('#tab-prof').setAttribute('aria-pressed', stu ? 'false' : 'true');
+    if (!stu) $('#prof-body').innerHTML = profView();
+  }
+  $('#tab-student').addEventListener('click', function () { location.hash = 'student'; show('student'); });
+  $('#tab-prof').addEventListener('click', function () { location.hash = 'prof'; show('prof'); });
+  window.addEventListener('hashchange', function () { show(location.hash.replace('#', '')); });
+
+  renderAll();
+  show(location.hash.replace('#', ''));
+})();
+</script>
