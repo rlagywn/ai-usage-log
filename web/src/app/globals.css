@@ -1,0 +1,129 @@
+@import "tailwindcss";
+
+/*
+  시각 언어: 서류 교정 작업. 따뜻한 회색 책상 위에 흰 종이(카드)가 놓인 구성.
+  강조는 "검은 가림 막대" 하나, 파란색은 선택 상태에만.
+  색·글꼴·그림자·반경은 여기 토큰으로만 정하고, 화면은 Tailwind 유틸리티로 짠다.
+*/
+@theme {
+  /* 브레이크포인트: 프로토타입의 max-width 기준(560/640/820/880/960)을 그대로 뒤집어 쓴다 */
+  --breakpoint-sm: 561px;
+  --breakpoint-md: 641px;
+  --breakpoint-lg: 821px;
+  --breakpoint-xl: 881px;
+  --breakpoint-2xl: 961px;
+
+  --color-bg: #F3F2EE;
+  --color-bg-2: #ECEAE4;
+  --color-surface: #FFFFFF;
+  --color-surface-2: #F4F3EF;
+  --color-ink: #151514;
+  --color-ink-2: #2E2D2A;
+  --color-muted: #6A6862;
+  --color-faint: #A3A099;
+  --color-line: #E3E0D9;
+  --color-line-2: #D3CFC6;
+  --color-accent: #2F5D8A;
+  --color-accent-soft: #E7EEF6;
+  --color-mark: #F6E3A1;
+  --color-redact: #151514;
+  --color-redact-fg: #FBFAF7;
+  --color-warn: #7A5420;
+  --color-warn-soft: #F7F0E1;
+  --color-bad: #8F3A33;
+  --color-bad-soft: #F7E8E6;
+  --color-good: #3B6A4F;
+  --color-good-soft: #E9F2EC;
+  --color-hero: #121211;
+  --color-hero-text: #EDEBE6;
+  --color-hero-muted: #B9B6AE;
+  --color-term: #1F1F1D;
+  --color-term-line: #2E2E2B;
+  --color-paper-ink: #1A1A1A;
+  --color-paper-line: #D9D9D9;
+
+  --font-sans: var(--font-noto), 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), var(--font-noto), ui-monospace, Menlo, Consolas, monospace;
+
+  --shadow-soft: 0 1px 2px rgba(21, 21, 20, .05), 0 1px 1px rgba(21, 21, 20, .03);
+  --shadow-card: 0 1px 2px rgba(21, 21, 20, .05), 0 8px 24px -8px rgba(21, 21, 20, .10);
+  --shadow-float: 0 2px 4px rgba(21, 21, 20, .04), 0 24px 48px -16px rgba(21, 21, 20, .18);
+  --shadow-btn: 0 1px 0 rgba(255, 255, 255, .15) inset, 0 2px 6px -1px rgba(21, 21, 20, .3);
+  --shadow-btn-lg: 0 1px 0 rgba(255, 255, 255, .15) inset, 0 6px 14px -4px rgba(21, 21, 20, .45);
+  --shadow-upload: 0 30px 60px -20px rgba(0, 0, 0, .6), 0 0 0 1px rgba(255, 255, 255, .08);
+
+  --animate-redact: redact 5.5s cubic-bezier(.7, 0, .2, 1) infinite;
+  --animate-pulse-dot: pulse-dot 2.4s ease-in-out infinite;
+
+  @keyframes redact {
+    0%, 30% { clip-path: inset(0 100% 0 0); }
+    42%, 72% { clip-path: inset(0 0 0 0); }
+    84%, 100% { clip-path: inset(0 0 0 100%); }
+  }
+  @keyframes pulse-dot {
+    50% { box-shadow: 0 0 0 6px rgba(123, 214, 155, 0); }
+  }
+}
+
+@layer base {
+  html { background: var(--color-bg); }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    color: var(--color-ink-2);
+    font-family: var(--font-sans);
+    font-size: 15px;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+    word-break: keep-all;
+    overflow-wrap: break-word;
+    background: radial-gradient(1200px 500px at 85% -10%, #FFFFFF 0%, rgba(255, 255, 255, 0) 60%), var(--color-bg);
+  }
+  h1, h2, h3 { text-wrap: balance; }
+  b { font-weight: 500; color: var(--color-ink); }
+  svg { fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+  :focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+  [tabindex="-1"]:focus { outline: none; }
+  summary { list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  input[type="checkbox"], input[type="radio"] { accent-color: var(--color-ink); }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; animation: none !important; }
+  }
+}
+
+/* 유틸리티로 쓰기 어려운 것만 여기 둔다 */
+@utility hero-grid {
+  background:
+    radial-gradient(600px 380px at 92% 8%, rgba(246, 227, 161, .22), rgba(246, 227, 161, 0) 65%),
+    radial-gradient(520px 420px at 0% 100%, rgba(47, 93, 138, .38), rgba(47, 93, 138, 0) 70%),
+    linear-gradient(rgba(255, 255, 255, .045) 1px, transparent 1px) 0 0 / 32px 32px,
+    linear-gradient(90deg, rgba(255, 255, 255, .045) 1px, transparent 1px) 0 0 / 32px 32px;
+  -webkit-mask-image: linear-gradient(#000 60%, rgba(0, 0, 0, .6));
+  mask-image: linear-gradient(#000 60%, rgba(0, 0, 0, .6));
+}
+@utility brand-mark {
+  background: var(--color-ink) linear-gradient(var(--color-redact-fg), var(--color-redact-fg)) no-repeat 6px 8px / 14px 2px;
+}
+@utility brand-mark-sm {
+  background: var(--color-ink) linear-gradient(var(--color-redact-fg), var(--color-redact-fg)) no-repeat 4px 6px / 10px 2px;
+}
+@utility dotted-line {
+  background: repeating-linear-gradient(90deg, var(--color-line-2) 0 6px, transparent 6px 11px);
+}
+@utility box-clone {
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+/* 파일을 끄는 동안 화면 전체에 뜨는 안내 */
+body.dragging::after {
+  content: '여기에 놓으면 바로 읽습니다';
+  position: fixed; inset: 12px; z-index: 50;
+  display: grid; place-items: center;
+  border: 2px dashed var(--color-accent); border-radius: 24px;
+  background: rgba(231, 238, 246, .82);
+  -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px);
+  font-size: 22px; font-weight: 700; color: var(--color-accent);
+  pointer-events: none;
+}

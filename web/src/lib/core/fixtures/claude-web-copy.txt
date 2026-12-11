@@ -1,0 +1,208 @@
+
+class Tv { // Tv의 속성(멤버변수) String color; // 색상 boolean power; // 전원상태(on/off) int channel; // 채널 // Tv의 기능(메서드) void power() { power = !power; } // TV를 켜거나 끄는 기능을 하는 메서드 void channelUp() { ++channel; } // TV의 채널을 높이는 기능을 하는 메서드 void channelDown() { --channel; } // TV의 채널을 낮추는 기능을 하는 메서드 } class TvTest2 { public static void main(String args[]) { Tv t1 = new Tv(); // Tv2 t1; t1 = new Tv2();를 한 문장으로 가능 Tv t2 = new Tv(); System.out.println("t1의 channel값은 " + t1.channel + "입니다."); System.out.println("t2의 channel값은 " + t2.channel + "입니다."); t1.channel = 7; // channel 값을 7으로 한다. System.out.println("t1의 channel값을 7로 변경하였습니다."); System.out.println("t1의 channel값은 " + t1.channel + "입니다."); System.out.println("t2의 channel값은 " + t2.channel + "입니다."); } } 이거 실행 결과가 뭐야
+
+실행 결과는 다음과 같아요:
+
+t1의 channel값은 0 입니다.
+t2의 channel값은 0 입니다.
+t1의 channel값을 7로 변경하였습니다.
+t1의 channel값은 7 입니다.
+t2의 channel값은 0 입니다.
+핵심 포인트:
+
+t1과 t2는 서로 독립된 객체입니다. t1.channel = 7로 변경해도 t2.channel에는 전혀 영향을 주지 않아요.
+
+int channel의 기본값은 0 (Java에서 int 멤버변수의 기본 초기값)
+t1과 t2는 각각 별도의 메모리 공간을 가지므로 독립적으로 동작
+만약 t2 = t1; 처럼 참조를 복사했다면 둘이 같은 객체를 가리켜서 결과가 달라지겠지만, 이 코드에서는 new Tv()로 각각 생성했기 때문에 완전히 별개예요.
+
+기본값이 왜 0이냐?
+
+Java에서 인스턴스 변수(멤버변수) 는 객체 생성 시 JVM이 자동으로 기본값을 할당하기 때문이에요.
+
+타입별 기본값표:
+
+타입    기본값
+byte, short, int, long    0
+float, double    0.0
+char    '\u0000' (빈 문자)
+boolean    false
+참조형 (String, 배열 등)    null
+그래서 이 코드에서도:
+
+int channel → 0
+boolean power → false
+String color → null
+으로 자동 초기화돼요.
+
+단, 지역변수(메서드 안에 선언된 변수) 는 기본값이 없어요.
+
+java
+void test() {
+    int x; // 기본값 X
+    System.out.println(x); // 컴파일 에러! 초기화 안 했으니까
+}
+멤버변수는 JVM이 알아서 초기화해주지만, 지역변수는 직접 초기화해야 한다는 차이가 있어요.
+
+객체는 참조변수를 통해서만 다룰 수 있으며, 참조변수의 타입은 객체의 타입과 일치해야함 이게 ㄴ뭔말이냐
+
+쉽게 풀어서 설명할게요.
+
+"객체는 참조변수를 통해서만 다룰 수 있다"
+
+객체를 만들면 메모리 어딘가에 저장되는데, 그 위치(주소)를 담는 변수가 참조변수예요.
+
+java
+Tv t1 = new Tv();
+new Tv() → 메모리에 Tv 객체 생성
+t1 → 그 객체의 주소를 담는 참조변수
+t1 없이는 그 객체에 접근할 방법이 없음
+쉬운 비유로, 객체는 집, 참조변수는 집 주소예요.
+주소 없이는 집을 찾아갈 수 없는 것처럼, 참조변수 없이는 객체를 쓸 수 없어요.
+
+"참조변수의 타입은 객체의 타입과 일치해야 한다"
+
+java
+Tv t1 = new Tv();      // ✅ 타입 일치
+Car t2 = new Tv();     // ❌ 컴파일 에러! 타입 불일치
+Car 타입 변수에 Tv 객체 주소를 담으려 하면 에러가 나요.
+같은 타입끼리만 참조변수에 담을 수 있어요.
+
+정리하면:
+
+Tv    t1   =   new Tv();
+↑      ↑           ↑
+타입  참조변수    실제 객체 (메모리에 생성)
+t1은 객체 자체가 아니라 객체가 있는 주소를 가지고 있는 것
+t1.channel, t1.power() 처럼 참조변수를 통해서만 객체를 조작할 수 있음
+참조변수가 뭔대
+
+참조변수 = 객체의 주소를 저장하는 변수
+
+변수에는 두 종류가 있어요.
+
+기본형 변수 - 값 자체를 저장
+
+java
+int x = 5;  // x 안에 숫자 5가 직접 들어있음
+참조형 변수 - 객체의 주소를 저장
+
+java
+Tv t1 = new Tv();  // t1 안에 Tv객체의 주소가 들어있음
+비유하자면:
+
+기본형 변수는 지갑 안에 현금이 직접 들어있는 것
+참조형 변수는 지갑 안에 현금이 아니라 은행 계좌번호가 들어있는 것
+t1 자체가 Tv 객체는 아니고, Tv 객체가 메모리 어디에 있는지 주소를 담고 있는 거예요.
+
+그래서 이런 일이 생겨요:
+
+java
+Tv t1 = new Tv();
+Tv t2 = t1;  // t1의 주소를 t2에 복사
+
+t1.channel = 7;
+System.out.println(t2.channel); // 7 출력!
+t2 = t1은 객체를 복사한 게 아니라 주소를 복사한 거라서, 둘이 같은 객체를 가리키게 돼요. 그래서 t1으로 바꾸면 t2도 영향을 받는 거예요.
+
+Tv t1 = new Tv();  // t1 안에 Tv객체의 주소가 들어있음 여기서 참조변수가 뭐냐고
+
+t1 이 참조변수예요.
+
+java
+Tv   t1  =  new Tv();
+↑     ↑         ↑
+타입  참조변수   실제 객체
+new Tv() → 메모리에 Tv 객체를 만들고
+그 객체의 주소를 t1에 저장
+t1이 주소를 들고 있으니까 t1.channel, t1.power() 이런 식으로 객체에 접근할 수 있는 거예요.
+
+객체는 참조변수를 통해서만 다룰 수 있으며, 참조변수의 타입은 객체 타입과 일치해야한다. 걍 ㅅㅂ 당연한 말이엿노
+
+ㅋㅋㅋㅋ 맞아요 사실 그냥 당연한 말이에요.
+
+Tv t1 = new Tv() 에서 t1으로만 객체 접근 가능 → 당연
+Car t1 = new Tv() 이렇게 쓰면 말이 안되잖아요 → 당연
+근데 Java 책들이 당연한 걸 되게 어렵게 써놔서 처음 보면 무슨 말인가 싶죠 ㅋㅋ
+
+static 은?
+
+static = 객체 생성 없이 사용할 수 있는 것
+
+보통은 멤버변수/메서드를 쓰려면 객체를 만들어야 해요.
+
+java
+Tv t1 = new Tv();   // 객체 생성
+t1.channel = 7;     // 그 다음에 사용 가능
+근데 static이 붙으면 객체 생성 없이 바로 사용 가능해요.
+
+java
+class MathUtils {
+    static int add(int a, int b) {
+        return a + b;
+    }
+}
+
+MathUtils.add(3, 4);  // 객체 생성 없이 바로 호출!
+static의 핵심 특징:
+
+java
+class Counter {
+    int instanceCount = 0;   // 객체마다 따로 가짐
+    static int staticCount = 0;  // 모든 객체가 공유
+}
+일반 변수 → 객체마다 따로 존재
+static 변수 → 모든 객체가 공유 (딱 하나만 존재)
+이미 써봤어요:
+
+java
+public static void main(String args[])
+main에 static이 붙은 이유가, 프로그램 시작할 때 객체 생성 없이 JVM이 바로 호출해야 하기 때문이에요.
+
+이해안댐
+
+예시로 설명할게요.
+
+static 없을 때
+
+java
+class Tv {
+    int channel = 0;
+}
+
+Tv t1 = new Tv();
+Tv t2 = new Tv();
+
+t1.channel = 7;
+
+System.out.println(t1.channel); // 7
+System.out.println(t2.channel); // 0
+t1이랑 t2가 각자 channel을 따로 가짐
+
+static 있을 때
+
+java
+class Tv {
+    static int channel = 0;
+}
+
+Tv t1 = new Tv();
+Tv t2 = new Tv();
+
+t1.channel = 7;
+
+System.out.println(t1.channel); // 7
+System.out.println(t2.channel); // 7  ← 같이 바뀜!
+static이 붙으면 모든 객체가 하나를 공유하기 때문에 t1에서 바꾸면 t2도 바뀌어요.
+
+비유하면:
+
+일반 변수 → 학생마다 개인 노트 (각자 따로)
+static 변수 → 교실 칠판 (모두가 공유)
+main에 static이 붙는 이유는, 프로그램 시작할 때 객체가 아직 하나도 없는데 JVM이 main을 호출해야 하니까 객체 없이도 호출 가능하게 static을 붙이는 거예요.
+
+새해를 맞이하여, Claude의 개인정보 보호 설정을 잠시 검토해 보세요. 언제든지 설정을 업데이트할 수 있습니다. 설정 검토하기
+
+
+
+Claude는 AI이므로 실수를 할 수 있습니다. 응답을 다시 한번 확인해 주세요.
