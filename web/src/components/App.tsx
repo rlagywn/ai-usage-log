@@ -92,10 +92,12 @@ export function App() {
   return (
     <div className="mx-auto max-w-[1160px] px-5 pb-12">
       <header className="sticky top-0 z-10 -mx-1 flex flex-wrap items-center justify-between gap-x-6 gap-y-1.5 border-b border-line bg-[rgba(243,242,238,.82)] py-3 backdrop-blur-[10px] backdrop-saturate-[1.4] md:py-4">
-        <Brand />
-        <p className="hidden items-center gap-2 rounded-full border border-line-2 bg-white/60 px-2.5 py-1 text-[12px] text-muted md:inline-flex">
-          <span className="font-medium text-ink">시제품</span>검사한 대화는 저장하지 않습니다 · 예시 속 개인정보는 가상입니다
-        </p>
+        <button
+          type="button" aria-label="AI 활용 기록장 첫 화면으로" className="-m-1 cursor-pointer rounded-lg p-1 hover:opacity-80"
+          onClick={() => { st.home(); window.scrollTo({ top: 0 }); }}
+        >
+          <Brand />
+        </button>
       </header>
       <div className="sr-only" aria-live="polite">{S.live}</div>
       <Stepper />

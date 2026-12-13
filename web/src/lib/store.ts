@@ -253,6 +253,8 @@ class CleanerStore {
     return this.load(text, '붙여넣은 대화', bytes.length, bytes);
   }
   reset() { this.S = fresh(); this.announce('작업을 지웠어요.'); this.emit(); }
+  /** 로고를 누르면 첫 화면(비어 있는 1단계)으로 돌아간다 */
+  home() { this.S = fresh(); this.announce('첫 화면으로 돌아왔어요.'); this.emit(); }
 
   /* ---------- 2단계 ---------- */
   toggleRole(i: number) { const m = this.S.msgs[i]; m.role = m.role === 'user' ? 'ai' : 'user'; this.redetect(); this.emit(); }

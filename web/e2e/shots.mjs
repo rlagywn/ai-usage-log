@@ -17,7 +17,7 @@ for (const [name, url] of Object.entries(TARGETS)) {
     await page.getByRole('button', { name: /예시 (파일|대화)로 해 보기 →/ }).click();
     await page.waitForTimeout(300);
     await page.screenshot({ path: `${OUT}/${name}-${tag}-2.png`, fullPage: true });
-    await page.getByRole('button', { name: '다음: 정리' }).click();
+    await page.getByRole('button', { name: '정리하기', exact: true }).click();
     await page.waitForTimeout(300);
     // 첫 후보(존나)를 고르고 순화
     await page.locator('#editor').getByRole('radio', { name: /순화/ }).or(page.locator('#editor').getByRole('button', { name: '순화' })).first().click();

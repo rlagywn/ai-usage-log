@@ -171,7 +171,7 @@ function Findings() {
         </div>
       )}
       <p className="mt-3 text-[13px] text-muted">누르면 그 메시지로 이동해요. 순화·가림은 다음 단계에서 골라요.</p>
-      <button type="button" className={cx(btn('primary', 'wide'), 'mt-4')} onClick={() => st.goto(3)}>다음: 정리</button>
+      <button type="button" className={cx(btn('primary', 'wide'), 'mt-4')} onClick={() => st.goto(3)}>정리하기</button>
     </div>
   );
 }

@@ -534,7 +534,7 @@ function Faq() {
       <div>
         <p className={LABEL}>자주 묻는 질문</p>
         <h2 className="mb-3 text-[26px] leading-[1.3] font-bold tracking-[-0.03em] text-ink">쓰기 전에 많이 묻는 것들</h2>
-        <p className="mt-1.5 text-[14px] text-muted">이 화면은 시제품이에요. 답에 없는 문제가 생기면 화면에 뜬 메시지를 그대로 알려 주세요.</p>
+        <p className="mt-1.5 text-[14px] text-muted">답에 없는 문제가 생기면 화면에 뜬 메시지를 그대로 알려 주세요.</p>
       </div>
       <div className="faq">
         {FAQ.map(([q, a]) => (

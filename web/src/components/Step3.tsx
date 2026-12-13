@@ -455,7 +455,7 @@ export function Step3() {
         <DetectSettings />
         <div className={cx(ROW, 'xl:sticky xl:bottom-0 xl:z-10 xl:bg-bg xl:pt-2')}>
           <button type="button" className={btn('ghost')} onClick={() => st.goto(2)}>이전</button>
-          <button type="button" className={btn()} id="to4" onClick={() => (n.pending > 0 ? setAsk(true) : st.goto(4))}>다음: 내보내기</button>
+          <button type="button" className={btn()} id="to4" onClick={() => (n.pending > 0 ? setAsk(true) : st.goto(4))}>내보내기</button>
         </div>
       </div>
     </div>

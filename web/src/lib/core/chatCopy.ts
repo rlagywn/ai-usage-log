@@ -20,6 +20,8 @@ const JUNK_LINE: RegExp[] = [
   /개인정보 보호 설정을 (잠시 )?검토해 보세요/,
   /^(설정 검토하기|복사|코드 복사|편집|다시 시도|재시도|공유|좋아요|싫어요|Copy|Copy code|Edit|Retry|Share)$/i,
   /^web$/i, // Claude 답변의 출처 표시가 글자로 복사된 것
+  /^(Claude|ChatGPT|Gemini)?의? ?응답이 중단되었습니다\.?$/, // 답변을 멈췄을 때 남는 안내
+  /^(Claude's )?response (was )?(interrupted|stopped)\.?$/i,
 ];
 
 /** 지운 화면 글자에서 어느 서비스 화면인지 알아낸다 */
@@ -41,9 +43,11 @@ export function stripJunk(text: string): { text: string; removed: number; servic
 }
 
 const POLITE_END = /(요|니다|세요|죠|까요|에요|예요|해요|돼요|어요|아요)$/;
-const USER_END = /(야|냐|냐고|대|데|래|줘|봐|노|댐|됨|임|음|함|어|아|해|라|듯|거|지|나|니|까|ㅋ+|ㅠ+|ㅜ+|ㄴ|\?)[.!~…]*$/;
+const USER_END = /(야|냐|냐고|대|데|래|줘|봐|노|댐|됨|임|음|함|어|아|해|라|듯|거|지|나|니|까|ㅋ+|ㅠ+|ㅜ+|ㄴ|\?)[\s.!?~…]*$/;
 /** 학생 질문에 자주 나오는 말 */
 const ASK = /(뭐야|뭐냐|뭔대|뭔데|뭔말|왜|어떻게|알려줘|해줘|설명해|모르겠|이해\s?안|무슨)/;
+/** AI는 욕을 하지 않는다: 욕·부름말이 있으면 학생 말일 가능성이 높다 */
+const CURSE = /(시발|씨발|ㅅㅂ|ㅆㅂ|존나|ㅈㄴ|병신|ㅂㅅ|지랄|새끼|세끼야|쌔끼|섀끼|미친놈|닥쳐|꺼져|야이\s|tlqkf|fuck)/i;
 
 /** 한 줄(또는 문단)이 학생 메시지처럼 보이는 정도. 2 이상이면 학생 쪽 */
 export function userScore(block: string): number {
@@ -56,6 +60,7 @@ export function userScore(block: string): number {
   if (USER_END.test(t)) s += 2;
   if (t.length <= 12) s += 1;
   if (ASK.test(t)) s += 1;
+  if (CURSE.test(t)) s += 2;
   if (POLITE_END.test(core)) s -= 4;
   if (/[:：]$/.test(t)) s -= 3; // "핵심 포인트:"
   if (/^["“].*["”]$/.test(t)) s -= 3; // 따옴표로 감싼 소제목

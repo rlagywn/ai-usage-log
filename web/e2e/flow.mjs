@@ -79,7 +79,7 @@ await page.getByRole('button', { name: '예시 대화로 해 보기 →' }).clic
 ok('2단계: 학생 3 / AI 3', (await page.locator('.filecard').textContent()).includes('학생 3'));
 ok('2단계: 단계 제목에 포커스', await page.evaluate(() => document.activeElement?.id === 'step-title'));
 ok('2단계: 세션 정보 칸 없음, 찾은 항목 표시', (await page.locator('#f-service').count()) === 0 && (await page.locator('#findings').textContent()).includes('ㅅㅂ'));
-await page.getByRole('button', { name: '다음: 정리' }).click();
+await page.getByRole('button', { name: '정리하기', exact: true }).click();
 
 // ---- 3단계 ----
 ok('3단계: 확인 필요 3건', (await page.locator('#counts').textContent()).includes('확인 필요 3건'));
@@ -141,7 +141,7 @@ await page.getByRole('tab', { name: '파일로 올리기' }).click();
 await page.getByRole('tab', { name: '대화 붙여넣기' }).click();
 await page.fill('#paste', readFileSync(new URL('../src/lib/core/fixtures/claude-web-copy-2.txt', import.meta.url), 'utf8'));
 await page.locator('#start').click();
-await page.getByRole('button', { name: '다음: 정리' }).click();
+await page.getByRole('button', { name: '정리하기', exact: true }).click();
 await page.locator('#to4').click();
 await page.getByRole('button', { name: '모두 삭제' }).click();
 const pv2 = await page.locator('#pv-pdf').textContent();
@@ -149,7 +149,7 @@ ok('모두 삭제 → 4단계, 시발·ㅅ1ㅂ이 문장에서 빠짐', !pv2.inc
 await page.getByRole('button', { name: '작업 지우기' }).click();
 await page.fill('#paste', readFileSync(new URL('../src/lib/core/fixtures/claude-web-copy-2.txt', import.meta.url), 'utf8'));
 await page.locator('#start').click();
-await page.getByRole('button', { name: '다음: 정리' }).click();
+await page.getByRole('button', { name: '정리하기', exact: true }).click();
 await page.locator('#to4').click();
 await page.getByRole('button', { name: '그냥 넘어가기' }).click();
 const pv3 = await page.locator('#pv-pdf').textContent();
