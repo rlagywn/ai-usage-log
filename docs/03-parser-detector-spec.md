@@ -109,7 +109,7 @@
 ### Markdown 출력 예 (표시함)
 ```markdown
 ---
-cleaned_by: AI 활용 기록장 (가칭)
+cleaned_by: AI 활용 기록장
 service: Claude
 date: 2026-12-03
 original_sha256: 9f2c...
