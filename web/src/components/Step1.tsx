@@ -41,7 +41,7 @@ export function Step1() {
       <Faq />
       <footer className="mt-16 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-line pt-5 text-[12.5px] text-muted">
         <Brand small />
-        <span>졸업 작품 프로토타입 · 검사한 대화는 저장하지 않습니다</span>
+        <span>검사한 대화는 저장하지 않습니다</span>
       </footer>
     </>
   );
