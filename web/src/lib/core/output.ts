@@ -64,7 +64,7 @@ export function buildDoc(s: DocInput): Doc {
 export function toMarkdown(doc: Doc): string {
   const L: string[] = [];
   if (doc.show) {
-    L.push('---', 'cleaned_by: AI 활용 기록장 (가칭)');
+    L.push('---', 'cleaned_by: AI 활용 기록장');
     if (doc.meta.service) L.push('service: ' + doc.meta.service);
     if (doc.meta.model) L.push('model: ' + doc.meta.model);
     if (doc.meta.date) L.push('date: ' + doc.meta.date);
